@@ -16,9 +16,9 @@ const OPEN_PROJECTS = PORTAL_ENABLED ? PROJECTS.filter((p) => p.open) : [];
 
 const JobsPage = () => {
   usePageMeta({
-    title: 'Work We Staff For | Peskaya',
+    title: 'Contributor Projects | Peskaya',
     description:
-      'Paid remote work in data collection, annotation and transcription. Register your languages and country to join the Peskaya contributor roster.',
+      'Remote project work in data collection, annotation and transcription. Review each project’s location, requirements, duration and rate before registering.',
     path: '/jobs',
   });
 
@@ -63,12 +63,7 @@ const JobsPage = () => {
         "Complete a few paid tests",
         "Be physically based in the desired country",
       ],
-      description: "The project involves grading and annotating various data types to enhance AI model performance across multiple languages.",
-      benefits: [
-        "Quick submission process",
-        "Priority access to future projects",
-        "Flexible participation schedule"
-      ],
+      description: "Grade and annotate data according to the project guidelines. Language availability varies by project.",
       applyLink: "https://forms.gle/xt56bQydaCDEmkpE6"
     },
     {
@@ -109,12 +104,7 @@ const JobsPage = () => {
       requirements: [
         "Minimum availability of 20-30 hours per week",
       ],
-      description: "This project focuses on enhancing AI capabilities in understanding diverse accents and speech patterns across multiple languages.",
-      benefits: [
-        "Quick submission process",
-        "Priority access to future projects",
-        "Flexible participation schedule"
-      ],
+      description: "Transcribe and segment audio according to the project instructions. Language requirements vary by project.",
       applyLink: "https://forms.gle/Tx8jhgbZuCpsKsN79"
     },
     {
@@ -130,12 +120,7 @@ const JobsPage = () => {
         "Use of smartphone camera",
         "Follow submission guidelines",
       ],
-      description: "Collect menu photos to train AI models for diverse restaurant applications. Participants use their smartphone cameras to capture high-quality images of menus from various restaurants in specified languages.",
-      benefits: [
-        "Quick submission process",
-        "Priority access to future projects",
-        "Flexible participation schedule"
-      ],
+      description: "Photograph restaurant menus in the listed languages, following the capture and submission guidelines.",
       applyLink: "https://forms.gle/nUN9FeXGgiZWQMDy5"
     },
     {
@@ -152,12 +137,7 @@ const JobsPage = () => {
         "Reliable internet connection",
         "Available 15+ hours per week"
       ],
-      description: "Annotate and label diverse datasets including images, text, and audio to train machine learning models. Work on projects spanning computer vision, NLP, and speech recognition.",
-      benefits: [
-        "Flexible working hours",
-        "Performance-based bonuses",
-        "Training provided"
-      ],
+      description: "Label image, text or audio data according to the task guidelines for each project.",
       applyLink: "https://forms.gle/aypcdEJLNAmzi2RP9"
     },
     {
@@ -174,12 +154,7 @@ const JobsPage = () => {
         "Access to the object categories requested for the batch",
         "Submit within the agreed window"
       ],
-      description: "Photograph everyday objects (toys, furniture, utensils, footwear, bags and similar categories) to a client's framing, lighting and metadata specification. No people are photographed and no personal data is collected.",
-      benefits: [
-        "Clear per-item specification",
-        "Higher pay for harder categories",
-        "Quick approval process"
-      ],
+      description: "Photograph everyday objects (toys, furniture, utensils, footwear, bags and similar categories) to the framing, lighting and metadata specification. No people are photographed and no personal data is collected.",
       applyLink: "https://forms.gle/TVL776c9M1VtWE1k7"
     }
   ];
@@ -301,20 +276,6 @@ const JobsPage = () => {
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">
-              What you get
-            </h3>
-            <ul className="space-y-3">
-              {job.benefits.map((benefit, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <Check className="text-accent-600 w-4 h-4 shrink-0 mt-1" />
-                  <span className="text-ink-700 leading-relaxed">{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <div className="pt-2 border-t border-ink-200">
             <ButtonLink
               href={job.applyLink}
@@ -323,13 +284,12 @@ const JobsPage = () => {
               rel="noopener noreferrer"
               className="mt-8 w-full sm:w-auto"
             >
-              Register for this work
+              Register interest
               <ArrowRight size={18} />
             </ButtonLink>
             <p className="text-sm text-ink-500 mt-4">
-              Registering adds you to our roster for this kind of work. It is not an
-              application to a project running today. We contact you when one starts, and we
-              never charge a fee at any stage.
+              Registering adds your details to the contributor roster; it does not apply you
+              to an active project. There is no fee to register.
             </p>
           </div>
         </div>
@@ -349,18 +309,19 @@ const JobsPage = () => {
       <Section size="hero" tone="dark">
         <Container>
           <div className="max-w-3xl">
-            <Eyebrow tone="dark">Work with us</Eyebrow>
+            <Eyebrow tone="dark">For contributors</Eyebrow>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
-              Join our roster
+              Project-based work
             </h1>
             <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-              Paid remote work in data collection, annotation and transcription. You are
-              contracted and paid by us directly, and we never charge a fee to apply.
+              Peskaya engages contributors for data collection, annotation and transcription
+              projects. Review each listing’s requirements and rate before registering. We
+              never charge a fee to apply.
             </p>
             <p className="mt-6 text-ink-400 leading-relaxed border-l-2 border-accent-300 pl-5">
               {OPEN_PROJECTS.length > 0
-                ? 'One project is taking contributors now: see Open now, below. The rest of the work on this page is the kind we staff for; register for it and we will contact you when a matching project starts. Rates shown there are indicative of past projects, not an offer.'
-                : 'We are not running an intake for a specific project right now. The work below is the kind we staff for. Register your languages and country, and we will contact you when a matching project starts. Rates shown are indicative of past projects, not an offer.'}
+                ? 'An active project is listed below. Other listings describe work we may staff; availability changes, and past rates are not current offers.'
+                : 'No specific project is taking applications right now. Listings below describe work we may staff. Rates shown are from past projects, not current offers.'}
             </p>
           </div>
         </Container>
@@ -371,9 +332,9 @@ const JobsPage = () => {
         <Section size="compact" tone="muted">
           <Container>
             <SectionHeading
-              eyebrow="Open now"
-              title="Taking contributors today"
-              lede="Create a contributor account, then apply to a project from your dashboard. We contact you on WhatsApp once we have reviewed your application, and your work, reviews and payments are all tracked in your account."
+              eyebrow="Open project"
+              title="Currently accepting applications"
+              lede="Create a contributor account to review the project and apply."
             />
             <div className="mt-10 space-y-6">
               {OPEN_PROJECTS.map((project) => (
@@ -442,8 +403,8 @@ const JobsPage = () => {
       <Section>
         <Container>
           <SectionHeading
-            title="Work we staff for"
-            lede="Select any of these for the requirements it usually carries."
+            title="Other project types"
+            lede="These listings describe work Peskaya has recruited for. Availability varies by project."
           />
 
           <div className="mt-10 border border-ink-200 rounded-lg divide-y divide-ink-200 overflow-hidden">
@@ -459,8 +420,8 @@ const JobsPage = () => {
         <Container>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <SectionHeading
-              title="Nothing matching your language?"
-              lede="We open new locales whenever a client project needs them. Register your languages and country and we will contact you when something fits."
+              title="Register for future projects"
+              lede="Tell us your languages and country. We may contact you when a project matches your profile."
               className="mb-0"
             />
             <ButtonLink
@@ -469,7 +430,7 @@ const JobsPage = () => {
               rel="noopener noreferrer"
               className="shrink-0"
             >
-              Register your languages
+              Register interest
               <ArrowRight size={16} />
             </ButtonLink>
           </div>

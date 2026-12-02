@@ -34,24 +34,25 @@ export const LOCALE_META = {
 
 const en = {
   nav: {
-    capabilities: 'Capabilities',
+    capabilities: 'What we do',
+    howWeWork: 'How we work',
     company: 'Company',
-    jobs: 'Jobs',
-    cta: 'Start a project',
+    jobs: 'For contributors',
+    cta: 'Discuss a project',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     language: 'Language',
   },
   footer: {
     blurb:
-      'Speech, image and text training data, collected and annotated by native-speaker teams we recruit, contract and manage ourselves.',
-    services: 'Services',
+      'AI data collection and annotation teams, recruited and managed from Nairobi, Kenya.',
+    services: 'What we do',
     company: 'Company',
-    capabilities: 'Capabilities',
-    quality: 'How quality is controlled',
-    startProject: 'Start a project',
+    capabilities: 'What we do',
+    quality: 'Quality approach',
+    startProject: 'Discuss a project',
     supplierInfo: 'Company & compliance',
-    openRoles: 'Open roles',
+    openRoles: 'Contributor work',
     contributorSignIn: 'Contributor sign in',
     contact: 'Contact',
     privacy: 'Privacy',
@@ -63,9 +64,10 @@ const en = {
 const zh = {
   nav: {
     capabilities: '服务能力',
+    howWeWork: '工作方式',
     company: '公司与合规',
-    jobs: '招募岗位',
-    cta: '开始合作',
+    jobs: '贡献者项目',
+    cta: '洽谈项目',
     openMenu: '打开菜单',
     closeMenu: '关闭菜单',
     language: '语言',

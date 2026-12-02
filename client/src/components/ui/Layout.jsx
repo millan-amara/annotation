@@ -7,8 +7,8 @@ import React from 'react';
 
 export function Container({ children, width = 'default', className = '' }) {
   const widths = {
-    default: 'max-w-6xl',
-    narrow: 'max-w-3xl',
+    default: 'max-w-7xl',
+    narrow: 'max-w-4xl',
     wide: 'max-w-7xl',
   };
   return (
@@ -28,8 +28,8 @@ const tones = {
 };
 
 const sizes = {
-  default: 'py-20 md:py-24',
-  compact: 'py-14 md:py-16',
+  default: 'py-20 md:py-28',
+  compact: 'py-14 md:py-18',
   hero: 'pt-32 pb-16 md:pt-40 md:pb-20',
 };
 

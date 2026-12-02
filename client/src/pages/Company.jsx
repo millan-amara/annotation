@@ -25,7 +25,7 @@ const CompanyPage = () => {
   usePageMeta({
     title: 'Company & Compliance | Peskaya',
     description:
-      'Supplier information for Peskaya: legal entity, workforce contracts, data protection posture and commercial terms for AI training data projects.',
+      'Peskaya company registration, workforce contracts, data protection practices and commercial terms for supplier review.',
     path: '/company',
   });
 
@@ -48,9 +48,8 @@ const CompanyPage = () => {
       title: 'Workforce',
       points: [
         'Contributors are recruited, trained and managed directly by us, not resold from a third-party freelancer pool.',
-        'We have staffed from ten contributors on a focused batch to 150 on a single project, and adjust the roster as volume changes.',
+        "The founder's previous independent-contractor work included teams from ten contributors to 150 on a single project.",
         'We pay contributors ourselves, on our own schedule, and carry that cost between your invoice cycles.',
-        'Project leads are named at kickoff, so you know who is accountable for delivery.',
       ],
     },
     {
@@ -88,14 +87,13 @@ const CompanyPage = () => {
       <Section size="hero" tone="dark">
         <Container>
           <div className="max-w-3xl">
-            <Eyebrow tone="dark">Supplier information</Eyebrow>
+            <Eyebrow tone="dark">Company information</Eyebrow>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
               Company &amp; compliance
             </h1>
             <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-              Everything a vendor management team usually asks for, in one place. If you
-              need something that is not here (a certificate, a reference, a signed
-              questionnaire), email {COMPANY.email} and we will send it.
+              Company registration, workforce contracts, data protection practices and
+              commercial terms. For supporting documents, contact {COMPANY.email}.
             </p>
           </div>
         </Container>
@@ -209,8 +207,8 @@ const CompanyPage = () => {
                 Need something for your vendor file?
               </h2>
               <p className="text-ink-300 leading-relaxed">
-                Send us your supplier questionnaire, NDA or onboarding form and we will
-                return it completed within one business day.
+                Send us your supplier questionnaire, NDA or onboarding form. We’ll review
+                the requirements and confirm what we can provide.
               </p>
             </div>
             <div className="md:col-span-5 flex flex-wrap gap-3 md:justify-end">

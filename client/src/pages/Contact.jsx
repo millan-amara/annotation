@@ -18,9 +18,9 @@ const labelClasses = 'block text-sm font-medium text-ink-700 mb-2';
 
 const ContactPage = () => {
   usePageMeta({
-    title: 'Contact: Scope a Data Project | Peskaya',
+    title: 'Discuss a Data Project | Peskaya',
     description:
-      'Tell us the languages, volume and timeline you need. Peskaya replies within one business day. Based in Nairobi, Kenya, delivering globally.',
+      'Contact Peskaya about an AI data collection or annotation project. Share the task, language, volume and target date.',
     path: '/contact',
   });
 
@@ -75,18 +75,18 @@ const ContactPage = () => {
   const whatHappens = [
     {
       label: 'Within 1 business day',
-      value: 'We reply',
-      detail: 'A real answer about whether we can staff it, not an acknowledgement.',
+      value: 'Initial response',
+      detail: 'We review the task, languages, volume and target date.',
     },
     {
-      label: 'Within a week',
+      label: 'After scoping',
       value: 'Staffing plan and quote',
-      detail: 'What we can recruit per locale, at what volume, over what timeline.',
+      detail: 'We confirm what we can recruit, at what volume and on what timeline.',
     },
     {
-      label: 'Before volume',
-      value: 'A paid pilot batch',
-      detail: 'You check quality against your own acceptance criteria first.',
+      label: 'If a pilot is useful',
+      value: 'Small paid batch',
+      detail: 'Agree a pilot to check the workflow before committing to larger volume.',
     },
   ];
 
@@ -102,11 +102,11 @@ const ContactPage = () => {
           <div className="max-w-3xl">
             <Eyebrow tone="dark">Contact</Eyebrow>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
-              Tell us what you need staffed
+              Discuss a data project
             </h1>
             <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-              Send the languages, volume and timeline. We come back with what we can
-              recruit and at what rate, or tell you plainly that we cannot.
+                Share the task, languages, expected volume and target date. We’ll confirm
+                whether we can staff it and outline the next steps.
             </p>
           </div>
         </Container>
@@ -118,9 +118,9 @@ const ContactPage = () => {
           <div className="grid lg:grid-cols-12 gap-14">
             {/* Form */}
             <div className="lg:col-span-7" id="contact-form">
-              <h2 className="text-2xl font-semibold text-ink-950 mb-2">Send a message</h2>
+              <h2 className="text-2xl font-semibold text-ink-950 mb-2">Send a project brief</h2>
               <p className="text-ink-600 mb-8">
-                The more specific the locales and volumes, the more useful our reply.
+                Include any task guidelines or delivery requirements that will help us scope the work.
               </p>
 
               {submitStatus === 'success' && (
@@ -129,7 +129,7 @@ const ContactPage = () => {
                   <div>
                     <div className="font-semibold text-green-900">Message sent</div>
                     <div className="text-green-800 text-sm mt-1">
-                      We reply within one business day.
+                      We’ll review your message and follow up with next steps.
                     </div>
                   </div>
                 </div>
@@ -208,7 +208,7 @@ const ContactPage = () => {
                     name="message"
                     value={message}
                     onChange={handleChange}
-                    placeholder="e.g. 40 hours of conversational Swahili audio with transcripts, native speakers in Kenya, delivered over six weeks."
+                    placeholder="e.g. product image annotation, required labels, output format and target date."
                     rows="7"
                     required
                     className={`${fieldClasses} resize-y`}
@@ -274,7 +274,7 @@ const ContactPage = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <SectionHeading
               title="Running supplier diligence?"
-              lede="Entity details, contracts, data protection and commercial terms are on the company page. Send your questionnaire and we return it completed within one business day."
+              lede="Entity details, contracts, data protection and commercial terms are on the company page. Contact us if you need supporting supplier information."
               className="mb-0"
             />
             <div className="flex flex-wrap gap-3 shrink-0">

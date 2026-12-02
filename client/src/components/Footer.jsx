@@ -19,7 +19,7 @@ const Footer = () => {
       heading: t('footer.services'),
       links: [
         { label: t('footer.capabilities'), to: lp('/capabilities') },
-        { label: t('footer.quality'), to: lp('/capabilities') + '#faq' },
+        { label: t('footer.quality'), to: lp('/capabilities') + '#quality' },
         { label: t('footer.startProject'), to: lp('/contact') },
       ],
     },

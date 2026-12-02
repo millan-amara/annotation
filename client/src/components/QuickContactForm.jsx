@@ -50,7 +50,7 @@ function QuickContactForm() {
         <Check className="w-8 h-8 text-accent-300 mb-4" />
         <div className="text-xl font-semibold text-white mb-2">Message received</div>
         <p className="text-ink-300 leading-relaxed">
-          We reply within one business day. If it is urgent, email {CONTACT_EMAIL}.
+          We’ll review your message and follow up with next steps. If you need to reach us directly, email {CONTACT_EMAIL}.
         </p>
       </div>
     );

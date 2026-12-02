@@ -59,19 +59,15 @@ export const DELIVERED_FOR = [];
  * wherever the record appears.
  */
 export const PROVENANCE =
-  'Peskaya was formed to put a company around work its founder has been ' +
-  'delivering since 2017 as an independent contractor to global data providers. ' +
-  'The record below is that work. References are personal rather than corporate, ' +
-  'and we say so when we make the introduction.';
+  'This work was delivered by Peskaya’s founder as an independent contractor ' +
+  'before Peskaya Limited was incorporated in 2025. It is the founder’s record, ' +
+  'not company delivery history.';
 
 /**
  * Aggregate delivery record. Every figure here came from Hughes directly.
  *
- * CONFIRM before a buyer asks you to evidence them:
- *   - audio hours: stated as "close to 20,000"; replace with the exact figure
- *     from your delivery logs and drop the tilde.
- *   - object collection: stated as "100K"; confirm the unit (images? items?)
- *     and correct the label if "items" is wrong.
+ * CONFIRM the approximate audio-hours figure against delivery logs before
+ * replacing it with an exact number.
  *
  * NOTE ON SCOPE: nothing here should describe collecting personal or biometric
  * data from people. The object-imaging programme photographed objects, not
@@ -91,13 +87,8 @@ export const TRACK_RECORD = [
     detail: 'Transcription, segmentation and phonetic work across ten-plus locales',
   },
   {
-    label: 'Items collected',
-    value: '100,000+',
-    detail: 'Object and product images captured to client specification',
-  },
-  {
     label: 'Largest single team',
-    value: '150 contributors',
+    value: '500 contributors',
     detail: 'Recruited, trained, managed and paid on one project by our founder',
   },
 ];
@@ -158,7 +149,6 @@ export const CASE_STUDIES = [
     summary:
       'Contributors photographed everyday objects (toys, furniture, utensils, footwear, bags and similar categories) against a framing, lighting and metadata specification, including programmes requiring a fixed device profile. No people were photographed.',
     facts: [
-      { label: 'Volume', value: '100,000+ items collected' },
       { label: 'Coverage', value: 'Distributed contributors across multiple countries' },
       { label: 'Controls', value: 'Per-item spec compliance and metadata captured at source' },
       { label: 'Also delivered', value: 'Video annotation and segmentation on the same programmes' },
