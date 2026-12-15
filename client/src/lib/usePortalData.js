@@ -17,9 +17,15 @@ const add = (map, currency, amount) => {
  *   accruing  the current month, still open
  *   due       closed and not yet fully paid
  *   paid      settled
+ *   carried   closed, but below the bank-transfer minimum, so it waits for
+ *             the next payday (international bank accounts only)
  * Money totals are { currency: amount } maps, so currencies are never mixed.
  */
-export function summarise(submissions, payments, now = new Date()) {
+export function isInternationalBank(payout) {
+  return payout?.method === "bank" && payout.bank_country !== "Kenya";
+}
+
+export function summarise(submissions, payments, now = new Date(), payout = null) {
   const totals = {
     minutesSubmitted: 0,
     minutesAccepted: 0,
@@ -28,6 +34,7 @@ export function summarise(submissions, payments, now = new Date()) {
     paid: {},
     due: {},
     accruing: {},
+    carried: {},
     statement: [],
     nextPayDate: null,
     lastFeedback: "",
@@ -66,8 +73,25 @@ export function summarise(submissions, payments, now = new Date()) {
     if (l.outstanding < 0.005) l.status = "paid";
     else if (l.period >= current) l.status = "accruing";
     else l.status = "due";
+  }
 
+  // Below the minimum, closed months wait for the next payday instead.
+  if (isInternationalBank(payout)) {
+    const dueByCurrency = {};
+    for (const l of Object.values(lines)) {
+      if (l.status === "due") add(dueByCurrency, l.currency, l.outstanding);
+    }
+    for (const l of Object.values(lines)) {
+      if (l.status === "due" && dueByCurrency[l.currency] < PAYMENT_TERMS.bankTransferMinimum) {
+        l.status = "carried";
+        l.payDate = payDateFor(current, PAYMENT_TERMS.payDay);
+      }
+    }
+  }
+
+  for (const l of Object.values(lines)) {
     if (l.status === "due") add(totals.due, l.currency, l.outstanding);
+    if (l.status === "carried") add(totals.carried, l.currency, l.outstanding);
     if (l.status === "accruing") add(totals.accruing, l.currency, l.outstanding);
     if (l.status !== "paid" && (!totals.nextPayDate || l.payDate < totals.nextPayDate)) {
       totals.nextPayDate = l.payDate;
@@ -85,7 +109,7 @@ export function summarise(submissions, payments, now = new Date()) {
 }
 
 /** The signed-in contributor's submissions and payments, with totals. */
-export function useContributorData(userId) {
+export function useContributorData(userId, payout = null) {
   const [state, setState] = useState({
     submissions: [],
     payments: [],
@@ -119,8 +143,8 @@ export function useContributorData(userId) {
   }, [reload]);
 
   const totals = useMemo(
-    () => summarise(state.submissions, state.payments),
-    [state.submissions, state.payments]
+    () => summarise(state.submissions, state.payments, new Date(), payout),
+    [state.submissions, state.payments, payout]
   );
 
   return { ...state, totals, reload };

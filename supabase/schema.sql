@@ -28,10 +28,25 @@ create table public.profiles (
   phone text,
   country text,
   city text,
+  -- [{ "language": "Spanish", "region": "Spain", "dialect": "", "level": "native" }]
+  languages jsonb not null default '[]',
+  -- [{ "from": "Polish", "to": "English" }]
+  translation_pairs jsonb not null default '[]',
+  skills text[] not null default '{}',
+  equipment text[] not null default '{}',
+  availability text,
+  timezone text,
+  experience text,
+  portfolio_url text,
+  cv_path text,                -- in the private "cvs" bucket (migration 005)
+  heard_from text,
   is_admin boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create index profiles_languages_idx on public.profiles using gin (languages);
+create index profiles_skills_idx on public.profiles using gin (skills);
 
 -- Security definer so policies can call it without recursing into the
 -- profiles policies themselves.
@@ -302,19 +317,27 @@ create policy "Withdraw own pending submission" on public.submissions
 create table public.payout_details (
   user_id uuid primary key default auth.uid()
     references public.profiles (id) on delete cascade,
-  method text not null check (method in ('mpesa', 'bank')),
+  method text not null
+    constraint payout_details_method_check
+    check (method in ('mpesa', 'payoneer', 'paypal', 'bank')),
   mpesa_number text,
   mpesa_name text,             -- as registered with M-Pesa, checked when sending
+  account_email text,          -- Payoneer or PayPal account email
   bank_name text,
   bank_branch text,
-  account_name text,
+  bank_country text,
+  account_name text,           -- the name the account is held in
   account_number text,
+  iban text,
   swift_code text,             -- only needed for banks outside Kenya
   updated_at timestamptz not null default now(),
-  check (
+  constraint payout_details_check check (
     (method = 'mpesa' and mpesa_number is not null and mpesa_name is not null)
+    or (method in ('payoneer', 'paypal') and account_email is not null
+        and account_name is not null)
     or (method = 'bank' and bank_name is not null and account_name is not null
-        and account_number is not null)
+        and bank_country is not null
+        and (account_number is not null or iban is not null))
   )
 );
 
@@ -354,7 +377,7 @@ create table public.payments (
   user_id uuid not null references public.profiles (id) on delete restrict,
   amount numeric(10, 2) not null check (amount > 0),
   currency text not null default 'USD',
-  method text not null default 'M-Pesa',  -- 'M-Pesa' or 'Bank transfer'
+  method text not null default 'M-Pesa',  -- 'M-Pesa', 'Payoneer', 'PayPal' or 'Bank transfer'
   reference text,
   paid_on date not null default current_date,
   period text check (period ~ '^\d{4}-\d{2}$'),  -- the pay period this settles

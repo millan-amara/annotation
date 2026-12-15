@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { useAuth, hasConsented, isProfileComplete } from "../../lib/portal";
-import { ROSTER_CONSENT } from "../../data/portal";
+import { CONTRIBUTOR_AGREEMENT, ROSTER_CONSENT } from "../../data/portal";
 import AuthProvider from "../../components/portal/AuthProvider";
 import { AuthShell } from "../../components/portal/PortalLayout";
 import { Notice, Spinner } from "../../components/portal/Controls";
@@ -16,8 +16,8 @@ import PortalProfile from "./PortalProfile";
 import PortalAdmin from "./PortalAdmin";
 
 /**
- * Guards a signed-in page. Contributors who have not finished their profile
- * and roster consent are sent to onboarding first, so no other page has to
+ * Guards a signed-in page. Contributors who have not finished their profile,
+ * the contributor agreement and roster consent are sent to onboarding first, so no other page has to
  * handle a half-registered account.
  */
 function RequireAuth({ children, admin = false, onboarding = false }) {
@@ -40,7 +40,9 @@ function RequireAuth({ children, admin = false, onboarding = false }) {
   }
 
   const onboarded =
-    isProfileComplete(profile) && hasConsented(consents, "roster", ROSTER_CONSENT);
+    isProfileComplete(profile) &&
+    hasConsented(consents, ROSTER_CONSENT.form, ROSTER_CONSENT) &&
+    hasConsented(consents, CONTRIBUTOR_AGREEMENT.form, CONTRIBUTOR_AGREEMENT);
   if (!onboarded && !onboarding) return <Navigate to="/user/onboarding" replace />;
   if (admin && !profile.is_admin) return <Navigate to="/user/dashboard" replace />;
   return children;

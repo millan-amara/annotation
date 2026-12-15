@@ -70,7 +70,7 @@ function ProjectCard({ project, application, consents, profile }) {
 
 export default function PortalDashboard() {
   const { profile, consents, payout, applications } = useAuth();
-  const { totals, error } = useContributorData(profile.id);
+  const { totals, error } = useContributorData(profile.id, payout);
   const firstName = profile.full_name.split(" ")[0];
   const approvedAny = applications.some((a) => a.status === "approved");
   const shown = PROJECTS.filter((p) => p.open || applicationFor(applications, p.slug));
@@ -84,18 +84,20 @@ export default function PortalDashboard() {
       label: "Apply to a project",
       done: appliedAny,
       to: firstOpen ? `/user/projects/${firstOpen.slug}` : undefined,
-      hint: "Read the brief, answer a few questions and agree to the terms.",
+      hint: firstOpen
+        ? "Read the brief, answer a few questions and agree to the terms."
+        : "None is open yet. We'll contact you when one matches your profile.",
     },
     {
       label: "Get accepted",
       done: approvedAny,
-      hint: "We review applications and message you on WhatsApp.",
+      hint: "We review applications and contact you by email or phone.",
     },
     {
       label: "Add your payment details",
       done: Boolean(payout),
       to: "/user/payments",
-      hint: "M-Pesa or bank, so we can pay you.",
+      hint: "Payoneer, PayPal, bank or M-Pesa, so we can pay you.",
     },
     {
       label: "Log your first batch",
@@ -139,7 +141,8 @@ export default function PortalDashboard() {
         {shown.length === 0 ? (
           <Panel>
             <p className="text-sm text-ink-700">
-              No projects are open right now. We'll let you know on WhatsApp when one opens.
+              No project is taking applications right now. Keep your profile up to
+              date: when a project needs your languages and skills, we'll contact you.
             </p>
           </Panel>
         ) : (

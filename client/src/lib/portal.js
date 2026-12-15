@@ -59,19 +59,44 @@ export function consentRows(userId, form, definition, answers) {
   }));
 }
 
+/**
+ * Complete enough to be matched to work: contact details, where they live,
+ * at least one language and at least one skill.
+ */
 export function isProfileComplete(profile) {
   return Boolean(
-    profile?.full_name && profile?.phone && profile?.country && profile?.city
+    profile?.full_name &&
+      profile?.phone &&
+      profile?.country &&
+      profile?.city &&
+      profile?.languages?.length &&
+      profile?.skills?.length &&
+      profile?.availability
   );
 }
+
+export const PAYOUT_METHOD_LABELS = {
+  mpesa: "M-Pesa",
+  payoneer: "Payoneer",
+  paypal: "PayPal",
+  bank: "Bank transfer",
+};
 
 /** One-line description of where a contributor's payments go. */
 export function describePayout(payout) {
   if (!payout) return "";
-  if (payout.method === "mpesa") {
-    return `M-Pesa ${payout.mpesa_number} (${payout.mpesa_name})`;
+  switch (payout.method) {
+    case "mpesa":
+      return `M-Pesa ${payout.mpesa_number} (${payout.mpesa_name})`;
+    case "payoneer":
+    case "paypal":
+      return `${PAYOUT_METHOD_LABELS[payout.method]} ${payout.account_email} (${payout.account_name})`;
+    default: {
+      const account = payout.iban ? `IBAN ${payout.iban}` : `account ${payout.account_number}`;
+      const swift = payout.swift_code ? `, SWIFT ${payout.swift_code}` : "";
+      return `${payout.bank_name} (${payout.bank_country}), ${payout.account_name}, ${account}${swift}`;
+    }
   }
-  return `${payout.bank_name}, ${payout.account_name}, account ${payout.account_number}`;
 }
 
 export function formatHours(minutes) {
@@ -150,6 +175,14 @@ export const EMPTY_PROFILE = {
   phone: "",
   country: "",
   city: "",
+  languages: [],
+  translation_pairs: [],
+  skills: [],
+  equipment: [],
+  availability: "",
+  experience: "",
+  portfolio_url: "",
+  heard_from: "",
 };
 
 /** The editable subset of a profile row, ready for a form. */
@@ -163,14 +196,46 @@ export function profileFormValues(profile) {
   return values;
 }
 
-/** The same values, shaped for an update to the profiles table. */
+const trimOrNull = (value) => (value || "").trim() || null;
+
+/**
+ * The same values, shaped for an update to the profiles table. Blank language
+ * rows and pairs are dropped; the timezone comes from the browser, so it is
+ * kept current without asking.
+ */
 export function profileUpdate(values) {
   return {
-    ...values,
     full_name: values.full_name.trim(),
     phone: values.phone.trim(),
+    country: values.country,
     city: values.city.trim(),
+    languages: values.languages
+      .filter((l) => l.language.trim())
+      .map((l) => ({
+        language: l.language.trim(),
+        region: (l.region || "").trim(),
+        dialect: (l.dialect || "").trim(),
+        level: l.level || "native",
+      })),
+    translation_pairs: values.translation_pairs
+      .filter((p) => p.from.trim() && p.to.trim())
+      .map((p) => ({ from: p.from.trim(), to: p.to.trim() })),
+    skills: values.skills,
+    equipment: values.equipment,
+    availability: values.availability || null,
+    experience: trimOrNull(values.experience),
+    portfolio_url: trimOrNull(values.portfolio_url),
+    heard_from: trimOrNull(values.heard_from),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
   };
+}
+
+/** What is still missing before a profile can be saved, or "". */
+export function profileProblem(values) {
+  if (!values.languages.some((l) => l.language.trim())) return "Add at least one language you speak.";
+  if (!values.skills.length) return "Choose at least one kind of work you can do.";
+  if (!values.availability) return "Tell us how many hours a week you could work.";
+  return "";
 }
 
 /** The contributor's application to a project, or undefined. */
@@ -182,7 +247,7 @@ export function applicationFor(applications, slug) {
 export function applicationMessage(application, profile) {
   switch (application?.status) {
     case "applied":
-      return `Application received. We'll message you on WhatsApp at ${profile.phone} once we've reviewed it.`;
+      return `Application received. We'll contact you at ${profile.email} or ${profile.phone} once we've reviewed it.`;
     case "approved":
       return "You're in. Work to the brief, upload to your folder, and log each batch under Submissions.";
     case "paused":

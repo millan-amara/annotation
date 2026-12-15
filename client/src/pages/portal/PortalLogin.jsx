@@ -81,7 +81,12 @@ export default function PortalLogin({ initialMode = "signin" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  // An expired or already-used email link lands here with the reason in the hash.
+  const [error, setError] = useState(() =>
+    /error_code=/.test(location.hash)
+      ? "That link has expired or was already used. Sign in, or request a new link below."
+      : ""
+  );
   const [sent, setSent] = useState(null); // "signup" | "reset" once an email is out
 
   if (loading) return <Spinner />;

@@ -1,0 +1,4 @@
+# Marks this folder as a Supabase project for the Supabase CLI, which the
+# database-migrations GitHub workflow uses to apply supabase/migrations/.
+# Defaults are used for everything else.
+project_id = "peskaya"

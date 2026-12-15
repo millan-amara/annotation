@@ -48,7 +48,6 @@ const CompanyPage = () => {
       title: 'Workforce',
       points: [
         'Contributors are recruited, trained and managed directly by us, not resold from a third-party freelancer pool.',
-        "The founder's previous independent-contractor work included teams from ten contributors to 150 on a single project.",
         'We pay contributors ourselves, on our own schedule, and carry that cost between your invoice cycles.',
       ],
     },

@@ -27,7 +27,7 @@ const summaries = {
 const icons = { Speech: AudioLines, Vision: Camera, 'Text & safety': FileText };
 
 export default function Home() {
-  const [experience, audio, team] = TRACK_RECORD;
+  const [experience, audio] = TRACK_RECORD;
   usePageMeta({
     title: 'AI Data Collection & Annotation Teams | Peskaya',
     description: 'Peskaya recruits and manages contributor teams for AI data collection and annotation projects from Nairobi, Kenya.',
@@ -66,7 +66,6 @@ export default function Home() {
               <div className="story-proof__lead"><strong>{audio.value.replace(' hours', '')}</strong><span>audio hours delivered</span></div>
               <div className="story-proof__side">
                 <div><strong>{experience.value}</strong><span>work began</span></div>
-                <div><strong>{team.value.split(' ')[0]}</strong><span>contributors at peak</span></div>
               </div>
             </div>
             <p>These figures reflect the founder's independent-contractor work before Peskaya Limited was incorporated in 2025.</p>

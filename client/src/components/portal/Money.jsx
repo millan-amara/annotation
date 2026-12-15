@@ -1,13 +1,23 @@
 import { formatAmounts, formatDate, formatMoney, periodLabel } from "../../lib/portal";
+import { PAYMENT_TERMS } from "../../data/portal";
 import { Stat } from "./Controls";
 
-/** What's owed next: closed months awaiting payday, else this month so far. */
+const sum = (...maps) => {
+  const out = {};
+  for (const m of maps) for (const [c, v] of Object.entries(m)) out[c] = (out[c] || 0) + v;
+  return out;
+};
+
+/**
+ * What's owed next: closed months awaiting payday, else what will go out on
+ * the next payday (this month so far, plus anything carried over).
+ */
 export function NextPaymentStat({ totals }) {
   const dueNow = Object.keys(totals.due).length > 0;
   return (
     <Stat
-      label={dueNow ? "Due to you" : "This month so far"}
-      value={formatAmounts(dueNow ? totals.due : totals.accruing)}
+      label={dueNow ? "Due to you" : "Next payment so far"}
+      value={formatAmounts(dueNow ? totals.due : sum(totals.accruing, totals.carried))}
       hint={totals.nextPayDate ? `paid by ${formatDate(totals.nextPayDate)}` : "paid monthly"}
     />
   );
@@ -17,6 +27,7 @@ const STATUS = {
   accruing: { label: "In progress", className: "text-ink-600" },
   due: { label: "Due", className: "text-accent-700" },
   paid: { label: "Paid", className: "text-signal-success" },
+  carried: { label: "Carried over", className: "text-ink-600" },
 };
 
 /** One line per month: earned, paid, and whether it's open, due or settled. */
@@ -44,7 +55,9 @@ export function Statement({ lines }) {
               <p className={`text-xs font-medium ${status.className}`}>
                 {l.status === "paid"
                   ? status.label
-                  : l.status === "due" && l.payDate < new Date()
+                  : l.status === "carried"
+                    ? `${status.label}: under the US$${PAYMENT_TERMS.bankTransferMinimum} bank-transfer minimum`
+                    : l.status === "due" && l.payDate < new Date()
                     ? "Due now"
                     : `${status.label}: paid by ${formatDate(l.payDate)}`}
               </p>

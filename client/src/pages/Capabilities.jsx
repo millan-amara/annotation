@@ -177,7 +177,7 @@ const CapabilitiesPage = () => {
     },
     {
       question: "How large a project can you take on?",
-      answer: "The founder's previous independent-contractor work ranged from focused teams of ten to a project team of 150. These figures describe that work before Peskaya was incorporated; new project capacity is confirmed during scoping."
+      answer: "Capacity is confirmed for each project during scoping. We tell you how many contributors we can recruit for the locale, and by when, before you commit volume."
     },
     {
       question: "What data formats do you deliver?",

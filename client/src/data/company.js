@@ -26,10 +26,16 @@ export const COMPANY = {
   registeredOffice:
     'Silver Pearl Apartments, High Point, Juja, Kiambu County; P.O. Box 8560-00100 G.P.O. Nairobi',
 
-  // CONFIRM: registration with the Office of the Data Protection
-  // Commissioner (Kenya). Set to the certificate number once issued, and file
-  // it in the company's name rather than any business name.
-  dataProtectionRegistration: null,
+  // ODPC registration. The ODPC portal declined the application in December
+  // 2026 because turnover is below KES 5 million: under regulation 13 of the
+  // Data Protection (Registration of Data Controllers and Data Processors)
+  // Regulations, 2021, that exempts the company from MANDATORY registration
+  // (not from complying with the Act). Hughes checked the Third Schedule
+  // (purposes that must register at any turnover); data annotation and
+  // collection is not on it. Revisit once turnover passes KES 5m,
+  // and replace this with the certificate number when issued.
+  dataProtectionRegistration:
+    'Below the turnover threshold for mandatory registration with the ODPC; we comply with the Data Protection Act, 2019',
 };
 
 /**
@@ -66,6 +72,10 @@ export const PROVENANCE =
 /**
  * Aggregate delivery record. Every figure here came from Hughes directly.
  *
+ * No team-size figure, by decision (December 2026): capacity is confirmed per
+ * project at scoping, and a headline number invites buyers to judge what we
+ * can handle by it.
+ *
  * CONFIRM the approximate audio-hours figure against delivery logs before
  * replacing it with an exact number.
  *
@@ -85,11 +95,6 @@ export const TRACK_RECORD = [
     label: 'Audio delivered',
     value: '~20,000 hours',
     detail: 'Transcription, segmentation and phonetic work across ten-plus locales',
-  },
-  {
-    label: 'Largest single team',
-    value: '500 contributors',
-    detail: 'Recruited, trained, managed and paid on one project by our founder',
   },
 ];
 
@@ -138,7 +143,6 @@ export const CASE_STUDIES = [
       'Conversational and scripted audio transcribed, segmented and time-aligned to client schema, including IPA-level phonetic transcription for pronunciation modelling. Continuous work across multiple locales, not a one-off batch.',
     facts: [
       { label: 'Volume', value: '~20,000 audio hours since 2017' },
-      { label: 'Team', value: 'Scaled to 150 contributors at peak' },
       { label: 'Locales', value: 'English (US, UK, CA, AU, IN), Spanish, French, German, Swahili, Hausa' },
       { label: 'Specialist work', value: 'IPA phonetic transcription, speaker segmentation' },
     ],
@@ -174,11 +178,6 @@ export const CASE_STUDIES = [
  * about the operating model, not performance statistics.
  */
 export const OPERATING_MODEL = [
-  {
-    label: 'Team size per project',
-    value: '10-150',
-    detail: 'Contributors recruited, trained and managed by us for each engagement',
-  },
   {
     label: 'Base of operations',
     value: 'Nairobi, Kenya',

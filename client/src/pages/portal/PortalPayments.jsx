@@ -24,6 +24,8 @@ function PayoutPanel() {
         <PayoutForm
           userId={user.id}
           phone={profile.phone}
+          country={profile.country}
+          fullName={profile.full_name}
           payout={payout}
           onSaved={async () => {
             await refresh();
@@ -47,8 +49,8 @@ function PayoutPanel() {
 }
 
 export default function PortalPayments() {
-  const { profile } = useAuth();
-  const { payments, totals, loaded, error } = useContributorData(profile.id);
+  const { profile, payout } = useAuth();
+  const { payments, totals, loaded, error } = useContributorData(profile.id, payout);
 
   const aside = (
     <>

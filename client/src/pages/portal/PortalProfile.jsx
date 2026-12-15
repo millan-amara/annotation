@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
-import { useAuth, formatDate, profileFormValues, profileUpdate } from "../../lib/portal";
+import { useAuth, formatDate, profileFormValues, profileProblem, profileUpdate } from "../../lib/portal";
 import { COMPANY } from "../../data/company";
 import { findProject } from "../../data/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
 import ProfileFields from "../../components/portal/ProfileFields";
 import { Notice, Panel } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
+
+const FORM_NAMES = { roster: "Privacy", agreement: "Contributor agreement" };
 
 /** Sign-in email, join date, and a way to change the password while signed in. */
 function AccountCard({ email, memberSince }) {
@@ -57,9 +59,14 @@ export default function PortalProfile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaved(false);
+    const problem = profileProblem(values);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setBusy(true);
     setError("");
-    setSaved(false);
     const { error: updateError } = await supabase
       .from("profiles")
       .update(profileUpdate(values))
@@ -88,15 +95,13 @@ export default function PortalProfile() {
 
   return (
     <PortalLayout title="Profile" aside={aside}>
-      <form onSubmit={handleSubmit}>
-        <Panel title="Your details">
-          <div className="space-y-4">
-            <ProfileFields values={values} onChange={setValues} />
-            <Notice tone="error">{error}</Notice>
-            <Notice tone="success">{saved && "Saved."}</Notice>
-            <Button type="submit" loading={busy}>Save changes</Button>
-          </div>
-        </Panel>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <ProfileFields values={values} onChange={setValues} userId={user.id} cvPath={profile.cv_path} />
+        <div className="space-y-3">
+          <Notice tone="error">{error}</Notice>
+          <Notice tone="success">{saved && "Saved."}</Notice>
+          <Button type="submit" loading={busy}>Save changes</Button>
+        </div>
       </form>
 
       <Panel title="Your consent record">
@@ -108,7 +113,7 @@ export default function PortalProfile() {
             <li key={row.id} className="py-3 first:pt-0 last:pb-0">
               <p className="text-xs text-ink-500">
                 {formatDate(row.created_at)} ·{" "}
-                {row.form === "roster" ? "Account" : findProject(row.form)?.title || row.form} v{row.form_version} ·{" "}
+                {FORM_NAMES[row.form] || findProject(row.form)?.title || row.form} v{row.form_version} ·{" "}
                 <span className={row.accepted ? "text-signal-success" : "text-ink-600"}>
                   {row.accepted ? "Agreed" : "Not agreed / withdrawn"}
                 </span>

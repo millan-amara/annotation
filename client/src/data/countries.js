@@ -249,6 +249,3 @@ export const COUNTRIES = [
   "Zambia",
   "Zimbabwe",
 ];
-
-/** Shown above the full list: where most contributors are recruited today. */
-export const PINNED_COUNTRIES = ["Kenya"];

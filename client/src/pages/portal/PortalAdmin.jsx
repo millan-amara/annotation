@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { describePayout, formatAmounts, formatDate, formatHours, formatMoney, periodLabel } from "../../lib/portal";
+import { PAYOUT_METHOD_LABELS, describePayout, formatAmounts, formatDate, formatHours, formatMoney, periodLabel } from "../../lib/portal";
 import { summarise } from "../../lib/usePortalData";
 import { PAYMENT_TERMS, PROJECTS, findProject } from "../../data/portal";
+import {
+  AVAILABILITY, EQUIPMENT, LEVELS, SKILLS,
+  availabilityLabel, describeLanguage, describePair, equipmentLabel, skillLabel,
+} from "../../data/contributor";
 import PortalLayout from "../../components/portal/PortalLayout";
 import { Field, Input, Notice, Panel, Select, Spinner, StatusPill, Textarea } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
 
 const TABS = [
+  { id: "contributors", label: "Contributors" },
   { id: "applications", label: "Applications" },
   { id: "review", label: "Review" },
   { id: "payments", label: "Payments" },
-  { id: "contributors", label: "Contributors" },
 ];
 
 const APPLICATION_STATUSES = ["applied", "approved", "paused", "rejected", "withdrawn"];
@@ -67,14 +71,34 @@ function useAdminData() {
 }
 
 /** Contact, location and payout details for one contributor. */
+/** Opens a contributor's CV through a short-lived signed link. */
+function CvLink({ path }) {
+  const [error, setError] = useState("");
+  const open = async () => {
+    const tab = window.open("", "_blank");
+    const { data, error: signError } = await supabase.storage.from("cvs").createSignedUrl(path, 300);
+    if (signError) {
+      tab?.close();
+      setError(signError.message);
+    } else if (tab) tab.location.href = data.signedUrl;
+  };
+  return (
+    <span>
+      <button type="button" onClick={open} className="text-accent-700 hover:underline">Open CV</button>
+      {error && <span className="ml-2 text-xs text-signal-error">{error}</span>}
+    </span>
+  );
+}
+
 function ContactLines({ profile, payout }) {
   return (
     <div className="mt-2 grid gap-x-6 gap-y-1 text-sm text-ink-700 sm:grid-cols-2">
       <p>
-        WhatsApp:{" "}
         <a href={whatsappLink(profile.phone)} target="_blank" rel="noreferrer" className="text-accent-700 hover:underline">
           {profile.phone}
         </a>
+        {" · "}
+        <a href={`mailto:${profile.email}`} className="text-accent-700 hover:underline">{profile.email}</a>
       </p>
       <p>{[profile.city, profile.country].filter(Boolean).join(", ")}</p>
       <p className="sm:col-span-2">
@@ -192,30 +216,231 @@ function ApplicationsTab({ applications, byId, payouts, reload }) {
 
 /* ------------------------------------------------------------------------ */
 
-function ContributorsTab({ profiles, applications, payouts }) {
+const LEVEL_RANK = Object.fromEntries(LEVELS.map((l, i) => [l.id, i]));
+const norm = (v) => (v || "").trim().toLowerCase();
+const EMPTY_FILTERS = {
+  language: "", region: "", level: "fluent", pairFrom: "", pairTo: "",
+  skill: "", equipment: "", country: "", availability: "", text: "",
+};
+
+/** Does a profile match the search? Language, variety and level apply to one language entry together. */
+function matches(p, f) {
+  if (!p.full_name) return false;
+  if (f.language || f.region) {
+    const ok = (p.languages || []).some(
+      (l) =>
+        (!f.language || norm(l.language).includes(norm(f.language))) &&
+        (!f.region || norm(l.region).includes(norm(f.region)) || norm(l.dialect).includes(norm(f.region))) &&
+        (LEVEL_RANK[l.level] ?? 9) <= LEVEL_RANK[f.level]
+    );
+    if (!ok) return false;
+  }
+  if (f.pairFrom || f.pairTo) {
+    const ok = (p.translation_pairs || []).some(
+      (x) => (!f.pairFrom || norm(x.from).includes(norm(f.pairFrom))) && (!f.pairTo || norm(x.to).includes(norm(f.pairTo)))
+    );
+    if (!ok) return false;
+  }
+  if (f.skill && !(p.skills || []).includes(f.skill)) return false;
+  if (f.equipment && !(p.equipment || []).includes(f.equipment)) return false;
+  if (f.country && p.country !== f.country) return false;
+  if (f.availability && p.availability !== f.availability) return false;
+  if (f.text) {
+    const hay = norm([p.full_name, p.email, p.city, p.experience, p.heard_from].join(" "));
+    if (!hay.includes(norm(f.text))) return false;
+  }
+  return true;
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function downloadCsv(rows, applications) {
+  const header = [
+    "Name", "Email", "Phone", "Country", "City", "Timezone", "Languages", "Translation pairs",
+    "Skills", "Equipment", "Availability", "Experience", "Portfolio", "CV on file", "Heard from", "Projects", "Joined",
+  ];
+  const lines = rows.map((p) => [
+    p.full_name, p.email, p.phone, p.country, p.city, p.timezone,
+    (p.languages || []).map(describeLanguage).join("; "),
+    (p.translation_pairs || []).map(describePair).join("; "),
+    (p.skills || []).map(skillLabel).join("; "),
+    (p.equipment || []).map(equipmentLabel).join("; "),
+    p.availability ? availabilityLabel(p.availability) : "",
+    p.experience, p.portfolio_url, p.cv_path ? "Yes" : "", p.heard_from,
+    applications.filter((a) => a.user_id === p.id).map((a) => `${projectTitle(a.project)}: ${a.status}`).join("; "),
+    formatDate(p.created_at),
+  ]);
+  const csv = [header, ...lines].map((r) => r.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `contributors-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function CountsByLanguage({ profiles }) {
+  const counts = {};
+  for (const p of profiles) {
+    if (!p.full_name) continue;
+    for (const l of p.languages || []) {
+      if (l.level === "working") continue;
+      const key = l.region ? `${l.language} (${l.region})` : l.language;
+      counts[key] = (counts[key] || 0) + 1;
+    }
+  }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!top.length) return null;
   return (
-    <Panel title={`Contributors (${profiles.length})`}>
-      <ul className="divide-y divide-ink-100">
-        {profiles.map((p) => {
-          const theirs = applications.filter((a) => a.user_id === p.id);
-          return (
-            <li key={p.id} className="py-4 first:pt-0 last:pb-0">
-              <p className="text-sm font-medium text-ink-900">
-                {p.full_name || "(profile not completed)"}
-                {p.is_admin && <span className="ml-2 text-xs text-accent-700">admin</span>}
-              </p>
-              <p className="text-xs text-ink-500">{p.email} · joined {formatDate(p.created_at)}</p>
-              {p.full_name && <ContactLines profile={p} payout={payouts[p.id]} />}
-              <p className="mt-2 text-sm text-ink-600">
-                {theirs.length === 0
-                  ? "No applications yet."
-                  : theirs.map((a) => `${projectTitle(a.project)}: ${a.status}`).join(" · ")}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+    <Panel title="Native and fluent speakers on file">
+      <div className="flex flex-wrap gap-2">
+        {top.map(([name, n]) => (
+          <span key={name} className="rounded bg-ink-50 px-2 py-1 text-xs text-ink-700">
+            {name} <strong className="tabular-nums text-ink-950">{n}</strong>
+          </span>
+        ))}
+      </div>
     </Panel>
+  );
+}
+
+/**
+ * The contributor pool. Filter to the people a project needs (e.g. native
+ * es-ES speakers in Spain with a headset) and export them, or copy their
+ * emails to write to them all at once.
+ */
+function ContributorsTab({ profiles, applications, payouts }) {
+  const [f, setF] = useState(EMPTY_FILTERS);
+  const [open, setOpen] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const set = (key) => (e) => setF({ ...f, [key]: e.target.value });
+  const shown = useMemo(() => profiles.filter((p) => matches(p, f)), [profiles, f]);
+  const countries = useMemo(
+    () => [...new Set(profiles.map((p) => p.country).filter(Boolean))].sort(),
+    [profiles]
+  );
+  const incomplete = profiles.filter((p) => !p.full_name).length;
+
+  const copyEmails = async () => {
+    await navigator.clipboard.writeText(shown.map((p) => p.email).join(", "));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <>
+      <CountsByLanguage profiles={profiles} />
+
+      <Panel title="Find contributors">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Language"><Input value={f.language} onChange={set("language")} placeholder="e.g. Spanish" /></Field>
+          <Field label="Variety or dialect"><Input value={f.region} onChange={set("region")} placeholder="e.g. Spain" /></Field>
+          <Field label="At least">
+            <Select value={f.level} onChange={set("level")}>
+              {LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Lives in">
+            <Select value={f.country} onChange={set("country")}>
+              <option value="">Any country</option>
+              {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Select>
+          </Field>
+          <Field label="Translates from"><Input value={f.pairFrom} onChange={set("pairFrom")} placeholder="e.g. Urdu" /></Field>
+          <Field label="Translates into"><Input value={f.pairTo} onChange={set("pairTo")} placeholder="e.g. English" /></Field>
+          <Field label="Work">
+            <Select value={f.skill} onChange={set("skill")}>
+              <option value="">Any</option>
+              {SKILLS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Has">
+            <Select value={f.equipment} onChange={set("equipment")}>
+              <option value="">Anything</option>
+              {EQUIPMENT.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Availability">
+            <Select value={f.availability} onChange={set("availability")}>
+              <option value="">Any</option>
+              {AVAILABILITY.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+            </Select>
+          </Field>
+          <Field label="Name, email, city or experience"><Input value={f.text} onChange={set("text")} /></Field>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={() => setF(EMPTY_FILTERS)}>Clear</Button>
+          <Button variant="secondary" onClick={() => downloadCsv(shown, applications)} disabled={!shown.length}>
+            Export CSV ({shown.length})
+          </Button>
+          <Button variant="secondary" onClick={copyEmails} disabled={!shown.length}>
+            {copied ? "Copied" : "Copy emails"}
+          </Button>
+          {incomplete > 0 && (
+            <span className="text-xs text-ink-500">{incomplete} signed up without finishing a profile.</span>
+          )}
+        </div>
+      </Panel>
+
+      <Panel title={`Matching (${shown.length})`}>
+        {shown.length === 0 ? (
+          <p className="text-sm text-ink-500">Nobody matches.</p>
+        ) : (
+          <ul className="divide-y divide-ink-100">
+            {shown.map((p) => {
+              const theirs = applications.filter((a) => a.user_id === p.id);
+              const expanded = open === p.id;
+              return (
+                <li key={p.id} className="py-4 first:pt-0 last:pb-0">
+                  <button type="button" onClick={() => setOpen(expanded ? null : p.id)} className="w-full text-left">
+                    <p className="text-sm font-medium text-ink-900">
+                      {p.full_name}
+                      {p.is_admin && <span className="ml-2 text-xs text-accent-700">admin</span>}
+                      <span className="font-normal text-ink-500"> · {[p.city, p.country].filter(Boolean).join(", ")}</span>
+                    </p>
+                    <p className="mt-0.5 text-sm text-ink-700">
+                      {(p.languages || []).map(describeLanguage).join(" · ") || "No languages yet"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-500">
+                      {(p.skills || []).map(skillLabel).join(", ")}
+                      {p.availability && ` · ${availabilityLabel(p.availability)}`}
+                    </p>
+                  </button>
+                  {expanded && (
+                    <div className="mt-3 space-y-2 rounded-md bg-ink-50 p-3 text-sm text-ink-700">
+                      <ContactLines profile={p} payout={payouts[p.id]} />
+                      {p.translation_pairs?.length > 0 && <p>Translates: {p.translation_pairs.map(describePair).join(", ")}</p>}
+                      {p.equipment?.length > 0 && <p>Has: {p.equipment.map(equipmentLabel).join(", ")}</p>}
+                      {p.experience && <p className="whitespace-pre-line">Experience: {p.experience}</p>}
+                      {p.cv_path && <p><CvLink path={p.cv_path} /></p>}
+                      {p.portfolio_url && (
+                        <p>
+                          <a href={p.portfolio_url} target="_blank" rel="noreferrer" className="text-accent-700 hover:underline">
+                            {p.portfolio_url}
+                          </a>
+                        </p>
+                      )}
+                      <p className="text-xs text-ink-500">
+                        Joined {formatDate(p.created_at)}
+                        {p.timezone && ` · ${p.timezone}`}
+                        {p.heard_from && ` · heard via ${p.heard_from}`}
+                        {" · "}
+                        {theirs.length === 0
+                          ? "no applications"
+                          : theirs.map((a) => `${projectTitle(a.project)}: ${a.status}`).join(", ")}
+                      </p>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+    </>
   );
 }
 
@@ -328,7 +553,7 @@ const EMPTY_PAYMENT = {
   amount: "",
   local_amount: "",
   local_currency: "KES",
-  rate_source: "CBK mean rate",
+  rate_source: "",
   reference: "",
   paid_on: "",
   note: "",
@@ -353,13 +578,15 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
         .flatMap((p) =>
           summarise(
             submissions.filter((s) => s.user_id === p.id),
-            payments.filter((x) => x.user_id === p.id)
+            payments.filter((x) => x.user_id === p.id),
+            new Date(),
+            payouts[p.id]
           ).statement
             .filter((l) => l.status !== "paid")
             .map((l) => ({ profile: p, ...l }))
         )
         .sort((a, b) => (a.period === b.period ? 0 : a.period < b.period ? -1 : 1)),
-    [profiles, submissions, payments]
+    [profiles, submissions, payments, payouts]
   );
   const dueTotals = {};
   for (const l of owed) {
@@ -380,7 +607,7 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
       period: form.period,
       amount: Number(form.amount),
       currency: PAYMENT_TERMS.currency,
-      method: payee?.method === "bank" ? "Bank transfer" : "M-Pesa",
+      method: PAYOUT_METHOD_LABELS[payee?.method] || "Bank transfer",
       local_amount: local ? Number(form.local_amount) : null,
       local_currency: local ? form.local_currency : null,
       exchange_rate: local && rate ? Number(rate.toFixed(4)) : null,
@@ -414,7 +641,11 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
                     {l.profile.full_name} · {periodLabel(l.period)}
                   </p>
                   <p className="text-xs text-ink-500">
-                    {l.status === "due" ? `Due by ${formatDate(l.payDate)}` : "Month still open"} ·{" "}
+                    {l.status === "due"
+                      ? `Due by ${formatDate(l.payDate)}`
+                      : l.status === "carried"
+                        ? `Carried over: under the US$${PAYMENT_TERMS.bankTransferMinimum} bank-transfer minimum`
+                        : "Month still open"} ·{" "}
                     {payouts[l.profile.id] ? describePayout(payouts[l.profile.id]) : "no payment details yet"}
                   </p>
                 </div>
@@ -431,6 +662,9 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
                           user_id: l.profile.id,
                           period: l.period,
                           amount: l.outstanding.toFixed(2),
+                          // Kenyan payouts go out in KES at the CBK rate.
+                          rate_source: payouts[l.profile.id]?.method === "mpesa" ||
+                            payouts[l.profile.id]?.bank_country === "Kenya" ? "CBK mean rate" : "",
                         })
                       }
                     >
@@ -475,10 +709,9 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
             </Field>
             <Field label="Sent in">
               <Select value={form.local_currency} onChange={set("local_currency")}>
-                <option value="KES">KES</option>
-                <option value="UGX">UGX</option>
-                <option value="TZS">TZS</option>
-                <option value="NGN">NGN</option>
+                {["KES", "EUR", "GBP", "PKR", "PLN", "CNY", "INR", "UGX", "TZS", "NGN"].map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
               </Select>
             </Field>
           </div>
@@ -491,8 +724,8 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
             <Field label="Rate source" hint="Shown to the contributor.">
               <Input value={form.rate_source} onChange={set("rate_source")} />
             </Field>
-            <Field label={payee?.method === "bank" ? "Bank reference" : "M-Pesa code"}>
-              <Input value={form.reference} onChange={set("reference")} placeholder={payee?.method === "bank" ? "" : "e.g. SJK3XXXXXX"} />
+            <Field label={payee?.method === "mpesa" ? "M-Pesa code" : "Transaction reference"}>
+              <Input value={form.reference} onChange={set("reference")} placeholder={payee?.method === "mpesa" ? "e.g. SJK3XXXXXX" : ""} />
             </Field>
             <Field label="Date paid" hint="Leave blank for today.">
               <Input type="date" value={form.paid_on} onChange={set("paid_on")} />
@@ -537,7 +770,7 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
 
 export default function PortalAdmin() {
   const data = useAdminData();
-  const [tab, setTab] = useState("applications");
+  const [tab, setTab] = useState("contributors");
   const byId = useMemo(
     () => Object.fromEntries(data.profiles.map((p) => [p.id, p])),
     [data.profiles]
