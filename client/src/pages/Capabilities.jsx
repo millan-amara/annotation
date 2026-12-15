@@ -7,7 +7,7 @@ import {
   COMPLIANCE,
   COMPANY,
   ACCEPTANCE,
-  AFRICAN_LANGUAGES_DELIVERED,
+  LOCALES_DELIVERED,
 } from '../data/company';
 import { Container, Section, SectionHeading, Eyebrow } from '../components/ui/Layout';
 import { ProcessFlow, QualityGate } from '../components/ui/ProcessFlow';
@@ -15,7 +15,8 @@ import { ButtonLink } from '../components/ui/Button';
 import {
   Image,
   Mic,
-  FileText,
+  Languages,
+  Scale,
   ArrowRight,
   ChevronDown,
   ChevronUp,
@@ -34,77 +35,48 @@ const CapabilitiesPage = () => {
 
   const dataModalities = [
     {
+      icon: Mic,
+      title: "Speech data",
+      description: "Recording, transcription, segmentation, alignment and phonetic transcription.",
+      capabilities: [
+        "Scripted and conversational speech recording",
+        "Audio transcription",
+        "Segmentation and time alignment",
+        "Speaker segmentation",
+        "IPA-level phonetic transcription"
+      ]
+    },
+    {
+      icon: Languages,
+      title: "Text and translation",
+      description: "Translation, text annotation and written data, by native speakers.",
+      capabilities: [
+        "Translation and translation review",
+        "Text annotation and classification",
+        "Prompt and response writing"
+      ]
+    },
+    {
+      icon: Scale,
+      title: "Model evaluation",
+      description: "Human judgement on model output, against your rubric.",
+      capabilities: [
+        "Preference ranking (RLHF)",
+        "Rubric-based grading",
+        "Search and relevance evaluation",
+        "Content moderation and policy classification"
+      ]
+    },
+    {
       icon: Image,
-      title: "Image & video",
+      title: "Image and video",
       description: "Object and product image collection, plus image and video annotation to a project specification.",
       capabilities: [
         "Object and product image collection",
         "Image annotation",
         "Video annotation and segmentation",
         "Framing, lighting and metadata requirements"
-      ],
-      color: "bg-accent-50 text-accent-600"
-    },
-    {
-      icon: Mic,
-      title: "Speech & audio",
-      description: "Audio transcription, segmentation, alignment and phonetic transcription.",
-      capabilities: [
-        "Audio transcription",
-        "Segmentation and time alignment",
-        "IPA-level phonetic transcription",
-        "Speaker segmentation"
-      ],
-      color: "bg-accent-50 text-accent-600"
-    },
-    {
-      icon: FileText,
-      title: "Text & model review",
-      description: "Text annotation, model alignment, relevance grading and content review.",
-      capabilities: [
-        "Preference ranking",
-        "Prompt and response authoring",
-        "Rubric-based grading",
-        "Relevance evaluation",
-        "Content moderation",
-        "Policy classification"
-      ],
-      color: "bg-accent-50 text-accent-600"
-    }
-  ];
-
-  const africanExpertise = [
-    {
-      language: "Swahili",
-      regions: ["Kenya", "Tanzania", "Uganda", "DRC"]
-    },
-    {
-      language: "Hausa",
-      regions: ["Nigeria", "Niger", "Ghana"]
-    },
-    {
-      language: "Amharic",
-      regions: ["Ethiopia", "Eritrea"]
-    },
-    {
-      language: "Yoruba",
-      regions: ["Nigeria", "Benin", "Togo"]
-    },
-    {
-      language: "Oromo",
-      regions: ["Ethiopia", "Kenya"]
-    },
-    {
-      language: "Igbo",
-      regions: ["Nigeria"]
-    },
-    {
-      language: "Zulu",
-      regions: ["South Africa", "Zimbabwe"]
-    },
-    {
-      language: "Shona",
-      regions: ["Zimbabwe", "Mozambique"]
+      ]
     }
   ];
 
@@ -153,7 +125,7 @@ const CapabilitiesPage = () => {
   const faqs = [
     {
       question: "Which languages can you staff?",
-      answer: "Swahili and Hausa appear in the founder's delivery record. For other locales, we run a recruitment check and confirm availability, volume and timing before agreeing to a project."
+      answer: "We recruit by locale: native speakers of the required variety who live in that country. The founder's delivery record covers English (US, UK, CA, AU, IN), Spanish, French, German, Swahili and Hausa. For any other locale we check recruitment first and confirm availability, volume and timing before agreeing to a project."
     },
     {
       question: "Who employs the contributors?",
@@ -259,69 +231,45 @@ const CapabilitiesPage = () => {
         </Container>
       </Section>
 
-      {/* Languages we recruit for */}
+      {/* Languages */}
       <Section id="languages" tone="accent">
         <Container>
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-200 mb-4">
-              Languages
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-200 mb-4">
+                Languages
+              </div>
+              <h2 className="text-3xl md:text-4xl font-semibold mb-6">
+                Recruited by locale
+              </h2>
+              <p className="text-lg text-accent-100 leading-relaxed">
+                Speech and language projects are staffed with native speakers of the exact
+                variety required (Spanish from Spain, Spanish from Mexico) who live in that
+                country. We recruit through our contributor network, check language and
+                location, and train people on your guidelines before work starts.
+              </p>
+              <p className="mt-6 text-accent-100 leading-relaxed">
+                Send us the locale list and expected volume. We confirm what we can staff,
+                and by when, before you commit.
+              </p>
+              <div className="mt-8">
+                <ButtonLink to="/contact" variant="onDark">
+                  Ask about a locale
+                  <ArrowRight size={16} />
+                </ButtonLink>
+              </div>
             </div>
-            <h2 className="text-3xl md:text-4xl font-semibold mb-4">
-              Language coverage
-            </h2>
-            <p className="text-lg text-accent-100 leading-relaxed">
-              Swahili and Hausa appear in the founder's delivery record. Other languages
-              are subject to a recruitment round. We confirm availability and volume before
-              agreeing to a project.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/25">
-                  <th scope="col" className="py-3 pr-6 text-xs font-semibold uppercase tracking-[0.12em] text-accent-200">
-                    Language
-                  </th>
-                  <th scope="col" className="py-3 pr-6 text-xs font-semibold uppercase tracking-[0.12em] text-accent-200 whitespace-nowrap">
-                    Regions
-                  </th>
-                  <th scope="col" className="py-3 text-xs font-semibold uppercase tracking-[0.12em] text-accent-200 whitespace-nowrap">
-                    Record
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/15">
-                {africanExpertise.map((lang) => (
-                  <tr key={lang.language}>
-                    <th scope="row" className="py-4 pr-6 font-display text-base font-semibold text-white align-top">
-                      {lang.language}
-                    </th>
-                    <td className="py-4 pr-6 text-sm text-accent-100 align-top">
-                      {lang.regions.join(', ')}
-                    </td>
-                    <td className="py-4 text-sm align-top whitespace-nowrap">
-                      {AFRICAN_LANGUAGES_DELIVERED.includes(lang.language) ? (
-                        <span className="text-white font-medium">Founder delivery record</span>
-                      ) : (
-                        <span className="text-accent-200">Recruit on request</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-12 max-w-2xl">
-            <p className="text-accent-100 leading-relaxed mb-6">
-              For languages not listed, send us the locale and expected volume. We'll
-              confirm whether recruitment is feasible and how long it may take.
-            </p>
-            <ButtonLink href="#contact" variant="onDark">
-              Ask about a locale
-              <ArrowRight size={16} />
-            </ButtonLink>
+            <div className="lg:col-span-6 lg:pt-10">
+              <div className="border-t border-white/25 pt-6">
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-200 mb-3">
+                  Previously delivered in
+                </div>
+                <p className="text-white leading-relaxed">{LOCALES_DELIVERED.join(' · ')}</p>
+                <p className="mt-3 text-sm text-accent-200">
+                  From the founder's delivery record. Other locales are confirmed project by project.
+                </p>
+              </div>
+            </div>
           </div>
         </Container>
       </Section>

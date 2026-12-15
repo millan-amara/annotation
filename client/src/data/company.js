@@ -102,14 +102,6 @@ export const TRACK_RECORD = [
  * Locales we have staffed and delivered in. This is delivery history, not a
  * list of everything we could recruit for: coverage is confirmed per project.
  */
-/**
- * African languages we have actually DELIVERED in, as opposed to ones we would
- * recruit for. Hughes reports Swahili plus about two others; Swahili and Hausa
- * are the two he has named. CONFIRM the third and add it here: the honesty of
- * the distinction is the point, so do not pad this list.
- */
-export const AFRICAN_LANGUAGES_DELIVERED = ['Swahili', 'Hausa'];
-
 export const LOCALES_DELIVERED = [
   'English (US, UK, CA, AU, IN)',
   'Spanish',
@@ -181,7 +173,7 @@ export const OPERATING_MODEL = [
   {
     label: 'Base of operations',
     value: 'Nairobi, Kenya',
-    detail: 'Registered Kenyan company, working across East Africa',
+    detail: 'Registered Kenyan company, working with contributors internationally',
   },
   {
     label: 'Contributor payment',
@@ -247,3 +239,33 @@ export const COMPLIANCE = {
     'We do not currently hold HIPAA, PCI-DSS, SOC 2 or ISO certification, and we do not ' +
     'take on projects that require them.',
 };
+
+/**
+ * Documents we can send a buyer's vendor-onboarding team. Only list what
+ * exists and can be produced the same day. Add the NDA, DPA and policy
+ * templates here once they are drafted and reviewed.
+ *
+ * CONFIRM: the KRA PIN certificate (issued with the PIN; reprintable from
+ * iTax). Add a KRA tax compliance certificate once one has been obtained:
+ * procurement teams often ask for it.
+ */
+export const DOCUMENTS_AVAILABLE = [
+  { name: 'Certificate of incorporation', detail: 'Business Registration Service, Kenya' },
+  { name: 'CR12', detail: 'Official record of current directors and shareholders' },
+  { name: 'KRA PIN certificate', detail: 'Kenya Revenue Authority tax registration' },
+  { name: 'Contributor agreement', detail: 'The terms every contributor accepts: contractor status, confidentiality, IP assignment, data handling' },
+];
+
+/**
+ * How project data is protected. Each line is either enforced by the
+ * contributor agreement or the portal's database rules, or is a commitment
+ * we make in every engagement. Nothing here implies a certification; see
+ * COMPLIANCE.notCertified.
+ */
+export const INFORMATION_SECURITY = [
+  'Project data is available only to the contributors assigned to that project, for as long as the project needs it.',
+  'Contributors agree to keep project material on devices they control, not to put it into outside AI or translation tools unless the project allows it, to delete it when the project ends, and to report any loss or exposure straight away.',
+  'Where you provide a tool or platform, the work is done inside it.',
+  'Contributor records are kept in an access-controlled database. Payment details are visible only to the contributor and our administrators.',
+  'We tell you without undue delay about any incident affecting your data.',
+];

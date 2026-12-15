@@ -529,3 +529,30 @@
   .story-service { grid-template-columns:32px 32px minmax(180px,.8fr) 1fr 22px; gap:15px; }
   .story-work__item { grid-template-columns:32px 26px minmax(180px,.85fr) 1fr; gap:14px; }
 }
+
+/* Homepage: company facts band, step details, language statement. */
+.story-facts { border-bottom:1px solid #e9e6ec; background:#fff; }
+.story-facts__grid { display:grid; grid-template-columns:repeat(4,1fr); margin:0; }
+.story-facts__grid>div { padding:26px 24px 28px 0; }
+.story-facts__grid>div+div { padding-left:24px; border-left:1px solid #e9e6ec; }
+.story-facts dt { color:#77717d; font:700 10px var(--font-sans); letter-spacing:.13em; text-transform:uppercase; }
+.story-facts dd { margin:9px 0 0; color:#231f28; font:500 14px/1.5 var(--font-sans); }
+.story-process__step p { max-width:250px; margin:-8px 0 0; color:#77717d; font:400 13px/1.65 var(--font-sans); }
+.story-languages__content--text { align-items:start; grid-template-columns:1fr 1fr; }
+.story-languages__lead { margin:0; color:#f8f6fb; font:500 clamp(1.15rem,1.9vw,1.55rem)/1.55 var(--font-sans); }
+.story-languages__content--text .story-languages__detail p { font-size:clamp(1rem,1.6vw,1.25rem); }
+.story-proof__side--single { grid-template-columns:1fr; }
+.story-contact h2 { font-size:clamp(2.4rem,4.6vw,4.4rem); }
+
+@media (max-width: 1023px) {
+  .story-facts__grid { grid-template-columns:1fr 1fr; }
+  .story-facts__grid>div:nth-child(3) { padding-left:0; border-left:0; }
+  .story-facts__grid>div:nth-child(n+3) { border-top:1px solid #e9e6ec; }
+}
+@media (max-width: 767px) {
+  .story-facts__grid { grid-template-columns:1fr; }
+  .story-facts__grid>div, .story-facts__grid>div+div { padding:18px 0; border-left:0; }
+  .story-facts__grid>div+div { border-top:1px solid #e9e6ec; }
+  .story-languages__content--text { grid-template-columns:1fr; gap:32px; }
+  .story-process__step p { margin-top:0; }
+}

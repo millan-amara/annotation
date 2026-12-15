@@ -1,21 +1,40 @@
 import React from 'react';
-import { ArrowRight, AudioLines, Camera, Check, FileText } from 'lucide-react';
+import { ArrowRight, AudioLines, Camera, Check, FileText, Languages, Scale } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import HeroSignal from '../components/HeroSignal';
 import usePageMeta from '../lib/usePageMeta';
-import { CASE_STUDIES, LOCALES_DELIVERED, TRACK_RECORD } from '../data/company';
+import { CASE_STUDIES, COMPANY, LOCALES_DELIVERED, PROVENANCE, TRACK_RECORD } from '../data/company';
 import { Container } from '../components/ui/Layout';
 import { ButtonLink } from '../components/ui/Button';
 
+/**
+ * Partner homepage. Written for someone at a data company who has never heard
+ * of Peskaya: what we do, who we are as a legal entity, how an engagement
+ * runs, and what the record behind it is. Plain statements, each one
+ * evidenceable (see data/company.js); no slogans and no headline capacity
+ * figures.
+ */
+
 const services = [
-  { icon: AudioLines, title: 'Speech', tasks: 'Transcription · segmentation · time alignment · phonetics' },
-  { icon: Camera, title: 'Image & video', tasks: 'Object collection · image annotation · video segmentation' },
-  { icon: FileText, title: 'Text & model review', tasks: 'Preference ranking · response authoring · content review' },
+  { icon: AudioLines, title: 'Speech data', tasks: 'Scripted and conversational recording · transcription · segmentation and time alignment · phonetic (IPA) transcription' },
+  { icon: Languages, title: 'Text and translation', tasks: 'Translation and translation review · text annotation · prompt and response writing' },
+  { icon: Scale, title: 'Model evaluation', tasks: 'Preference ranking · rubric-based rating · search relevance · content moderation' },
+  { icon: Camera, title: 'Image and video', tasks: 'Object and product image collection · image annotation · video annotation' },
 ];
 
-const workflow = [
-  ['01', 'Scope'], ['02', 'Recruit'], ['03', 'Manage'], ['04', 'Review'],
+const engagement = [
+  ['Scope', 'Locale, volume, specification and timeline, under NDA. If we cannot staff it, we say so here.'],
+  ['Pilot', 'A paid pilot batch shows the quality before you commit volume.'],
+  ['Recruit and train', 'Contributors of the required variety are contracted directly by us and trained on your guidelines.'],
+  ['Deliver and review', 'Each batch is checked against your specification before handoff. Misses are reworked on our side.'],
+];
+
+const facts = [
+  ['Registered company', `${COMPANY.legalName}, ${COMPANY.country} · ${COMPANY.registrationNumber}`],
+  ['Contracting', 'We sign your MSA, NDA and data processing agreement'],
+  ['Invoicing', 'USD or EUR, by international bank transfer'],
+  ['Contributors', 'Contracted directly, under confidentiality and IP assignment'],
 ];
 
 const summaries = {
@@ -29,8 +48,9 @@ const icons = { Speech: AudioLines, Vision: Camera, 'Text & safety': FileText };
 export default function Home() {
   const [experience, audio] = TRACK_RECORD;
   usePageMeta({
-    title: 'AI Data Collection & Annotation Teams | Peskaya',
-    description: 'Peskaya recruits and manages contributor teams for AI data collection and annotation projects from Nairobi, Kenya.',
+    title: 'Managed Contributor Teams for AI Data | Peskaya',
+    description:
+      'Peskaya Limited recruits, contracts and manages contributor teams for AI training data: speech, translation, annotation and model evaluation, in the locales each project needs.',
     path: '/',
   });
 
@@ -47,28 +67,33 @@ export default function Home() {
         <section className="ai-hero">
           <Container width="wide" className="ai-hero__inner">
             <div className="ai-hero__copy">
-              <div className="ai-eyebrow"><span /> AI DATA OPERATIONS <i /></div>
-              <h1>People-powered data for AI.</h1>
-              <p>Peskaya builds and manages contributor teams for data collection, annotation and model review. Based in Nairobi, we handle contributor contracts and payments for each project.</p>
+              <div className="ai-eyebrow"><span /> AI TRAINING DATA <i /></div>
+              <h1>Managed contributor teams for AI data.</h1>
+              <p>
+                Peskaya recruits, contracts, trains and pays the people who produce speech,
+                language, image and model-evaluation data, in the locales each project needs.
+                You work with one registered supplier; we run the workforce and review every
+                batch before it reaches you.
+              </p>
               <div className="ai-hero__actions">
                 <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={17} /></ButtonLink>
-                <ButtonLink to="/capabilities" variant="secondary" size="lg">Explore services</ButtonLink>
+                <ButtonLink to="/company" variant="secondary" size="lg">Company and compliance</ButtonLink>
               </div>
             </div>
             <div className="ai-hero__visual"><HeroSignal /></div>
           </Container>
         </section>
 
-        <section className="story-proof" id="track-record">
+        <section className="story-facts" aria-label="Company facts">
           <Container width="wide">
-            <div className="story-proof__label">FOUNDER EXPERIENCE</div>
-            <div className="story-proof__main">
-              <div className="story-proof__lead"><strong>{audio.value.replace(' hours', '')}</strong><span>audio hours delivered</span></div>
-              <div className="story-proof__side">
-                <div><strong>{experience.value}</strong><span>work began</span></div>
-              </div>
-            </div>
-            <p>These figures reflect the founder's independent-contractor work before Peskaya Limited was incorporated in 2025.</p>
+            <dl className="story-facts__grid">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </Container>
         </section>
 
@@ -77,9 +102,9 @@ export default function Home() {
             <div className="story-section-title">
               <div className="story-heading__main">
                 <div className="ai-kicker">WHAT WE DO</div>
-                <h2>Data collection<br />&amp; annotation.</h2>
+                <h2>Data collection,<br />annotation and<br />evaluation.</h2>
               </div>
-              <p>From contributor recruitment to reviewed delivery.</p>
+              <p>Delivered to your specification and schema, by contributors we recruit for the project.</p>
             </div>
             <div className="story-service-list">
               {services.map(({ icon: Icon, ...service }, index) => (
@@ -92,7 +117,7 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            <ButtonLink to="/capabilities" variant="secondary">Explore capabilities <ArrowRight size={16} /></ButtonLink>
+            <ButtonLink to="/capabilities" variant="secondary">Services in detail <ArrowRight size={16} /></ButtonLink>
           </Container>
         </section>
 
@@ -100,15 +125,19 @@ export default function Home() {
           <Container width="wide">
             <div className="story-process__intro">
               <div className="story-heading__main">
-                <div className="ai-kicker">HOW THE WORK MOVES</div>
+                <div className="ai-kicker">HOW AN ENGAGEMENT RUNS</div>
                 <h2>From brief<br />to reviewed batch.</h2>
               </div>
-              <p>Scope the task. Confirm the team. Review against the brief before handoff.</p>
+              <p>The same four steps for every project, whatever its size.</p>
             </div>
             <div className="story-process__steps">
-              {workflow.map(([number, title]) => <div className="story-process__step" key={number}>
-                <span>{number}</span><strong>{title}</strong>
-              </div>)}
+              {engagement.map(([title, detail], index) => (
+                <div className="story-process__step" key={title}>
+                  <span>0{index + 1}</span>
+                  <strong>{title}</strong>
+                  <p>{detail}</p>
+                </div>
+              ))}
             </div>
           </Container>
         </section>
@@ -117,18 +146,36 @@ export default function Home() {
           <Container width="wide">
             <div className="story-languages__head">
               <div className="story-heading__main">
-                <div className="ai-kicker">LANGUAGE EXPERIENCE</div>
-                <h2>Local knowledge.<br />Global delivery.</h2>
+                <div className="ai-kicker">LANGUAGES</div>
+                <h2>Recruited by locale,<br />not just by language.</h2>
               </div>
             </div>
-            <div className="story-languages__content">
-              <div className="story-languages__count">10<span>+</span></div>
+            <div className="story-languages__content story-languages__content--text">
+              <p className="story-languages__lead">
+                Speech and language work is staffed with native speakers of the exact variety
+                the project needs (Spanish from Spain, not just Spanish) who live in that
+                country. We confirm availability and volume for each locale at scoping,
+                before you commit.
+              </p>
               <div className="story-languages__detail">
-                <span>LOCALES IN THE FOUNDER’S DELIVERY RECORD</span>
+                <span>PREVIOUSLY DELIVERED IN</span>
                 <p>{LOCALES_DELIVERED.join('  ·  ')}</p>
-                <small>Including Swahili and Hausa. New locale coverage is confirmed during scoping.</small>
+                <small>From the founder’s delivery record. Other locales are confirmed project by project.</small>
               </div>
             </div>
+          </Container>
+        </section>
+
+        <section className="story-proof" id="track-record">
+          <Container width="wide">
+            <div className="story-proof__label">THE RECORD BEHIND IT</div>
+            <div className="story-proof__main">
+              <div className="story-proof__lead"><strong>{audio.value.replace(' hours', '')}</strong><span>audio hours delivered</span></div>
+              <div className="story-proof__side story-proof__side--single">
+                <div><strong>{experience.value}</strong><span>year the founder began AI data work</span></div>
+              </div>
+            </div>
+            <p>{PROVENANCE}</p>
           </Container>
         </section>
 
@@ -137,9 +184,9 @@ export default function Home() {
             <div className="story-work__heading">
               <div className="story-heading__main">
                 <div className="ai-kicker">SELECTED EXPERIENCE</div>
-                <h2>Work shaped by<br />real projects.</h2>
+                <h2>Past programmes.</h2>
               </div>
-              <p>Client names are withheld under NDA. Examples from the founder's prior work.</p>
+              <p>Client names are withheld under NDA. Scope, volume and duration can be discussed under NDA on request.</p>
             </div>
             <div className="story-work__list">
               {CASE_STUDIES.map((study, index) => {
@@ -155,16 +202,20 @@ export default function Home() {
           </Container>
         </section>
 
-        <section className="story-contact" id="jobs">
+        <section className="story-contact" id="contact">
           <Container width="wide">
             <div className="story-contact__main">
-              <div className="ai-kicker">HAVE A PROJECT IN MIND?</div>
-              <h2>Let’s start with<br />the brief.</h2>
+              <div className="ai-kicker">WORKING WITH US</div>
+              <h2>Send a brief, or your<br />supplier questionnaire.</h2>
               <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={17} /></ButtonLink>
             </div>
             <div className="story-contact__aside">
               <Check size={18} />
-              <div><strong>Looking for contributor work?</strong><p>Register your languages and country for future opportunities.</p><ButtonLink to="/jobs" variant="ghostOnDark">Contributor opportunities <ArrowRight size={15} /></ButtonLink></div>
+              <div>
+                <strong>Looking for project work?</strong>
+                <p>Create a contributor profile with your languages and skills, and we’ll contact you when a project matches.</p>
+                <ButtonLink to="/jobs" variant="ghostOnDark">Work with Peskaya <ArrowRight size={15} /></ButtonLink>
+              </div>
             </div>
           </Container>
         </section>

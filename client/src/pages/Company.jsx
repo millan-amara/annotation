@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, FileSignature, Users, Wallet, ArrowRight } from 'lucide-react';
+import { ShieldCheck, FileSignature, Users, Wallet, Lock, ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { BreadcrumbJsonLd } from '../components/StructuredData';
 import Footer from '../components/Footer';
@@ -9,6 +9,8 @@ import {
   COMPLIANCE,
   PROVENANCE,
   TRACK_RECORD,
+  DOCUMENTS_AVAILABLE,
+  INFORMATION_SECURITY,
   CASE_STUDIES,
   LOCALES_DELIVERED,
 } from '../data/company';
@@ -47,7 +49,8 @@ const CompanyPage = () => {
       icon: Users,
       title: 'Workforce',
       points: [
-        'Contributors are recruited, trained and managed directly by us, not resold from a third-party freelancer pool.',
+        'Every contributor is contracted directly with Peskaya Limited under our contributor agreement: independent-contractor terms, confidentiality, assignment of rights in work product, and data-handling rules.',
+        "Contributors are recruited for each project by locale and skill, and trained on the client's guidelines before they start.",
         'We pay contributors ourselves, on our own schedule, and carry that cost between your invoice cycles.',
       ],
     },
@@ -65,6 +68,11 @@ const CompanyPage = () => {
       icon: ShieldCheck,
       title: 'Data protection',
       points: [COMPLIANCE.gdpr, COMPLIANCE.kenya, COMPLIANCE.notCertified],
+    },
+    {
+      icon: Lock,
+      title: 'Information security',
+      points: INFORMATION_SECURITY,
     },
     {
       icon: Wallet,
@@ -112,6 +120,19 @@ const CompanyPage = () => {
             <div className="lg:col-span-8">
               <div className="border-t border-ink-200">
                 <SpecTable rows={entityRows} />
+              </div>
+              <div className="mt-12">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">
+                  Documents available on request
+                </h3>
+                <ul className="divide-y divide-ink-200 border-y border-ink-200">
+                  {DOCUMENTS_AVAILABLE.map((doc) => (
+                    <li key={doc.name} className="py-3 grid sm:grid-cols-3 gap-1 sm:gap-6">
+                      <span className="text-ink-900 font-medium">{doc.name}</span>
+                      <span className="sm:col-span-2 text-sm text-ink-600">{doc.detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
