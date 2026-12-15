@@ -1,0 +1,37 @@
+# Applies new files in supabase/migrations/ to the production database
+# whenever they reach main. Migrations already applied are skipped: Supabase
+# keeps a record of which have run. Can also be started by hand from the
+# Actions tab.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_ACCESS_TOKEN  from supabase.com/dashboard/account/tokens
+#   SUPABASE_DB_PASSWORD   the database password (Project Settings -> Database)
+name: Database migrations
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+# Never run two at once against the same database.
+concurrency:
+  group: database-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ozbxhtexffxnsgdyiaqv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          # Pinned: CLI 3.x targets a local database unless told --remote,
+          # and a future default change must not silently retarget this.
+          version: 3.6.0
+      - run: supabase link --project-ref "$PROJECT_REF"
+      - run: supabase db push --remote
