@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36in" height="12in" viewBox="0 0 1800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Peskaya reception banner</title>
+  <desc id="desc">A dark violet-accented Peskaya wordmark and the tagline Managed data teams for multilingual AI.</desc>
+  <rect width="1800" height="600" fill="#0c0c10" />
+
+  <!-- Existing Peskaya signal mark, enlarged for a wide-format entrance banner. -->
+  <g transform="translate(420 180) scale(5.1)">
+    <circle cx="22" cy="32" r="8" fill="#ffffff" />
+    <path d="M 31.18 18.89 A 16 16 0 0 1 31.18 45.11" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+    <path d="M 36.91 10.70 A 26 26 0 0 1 36.91 53.30" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.6" />
+  </g>
+
+  <text x="790" y="356" fill="#ffffff" font-family="IBM Plex Sans, Inter, Arial, sans-serif" font-size="142" font-weight="600" letter-spacing="-5">Peskaya</text>
+  <rect x="798" y="393" width="78" height="8" rx="4" fill="#6d28d9" />
+  <text x="798" y="458" fill="#c4a7ff" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="500" letter-spacing="0.4">Managed data teams for multilingual AI</text>
+</svg>

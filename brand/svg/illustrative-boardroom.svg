@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative modern boardroom</title>
+  <desc id="desc">A clean, neutral illustration of a boardroom with a long table, chairs, windows and a presentation screen.</desc>
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8f6fb"/><stop offset="1" stop-color="#ece7f3"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#e4f3f5"/><stop offset="1" stop-color="#c8e0e5"/></linearGradient>
+    <linearGradient id="table" x2="0" y2="1"><stop stop-color="#8267aa"/><stop offset="1" stop-color="#5b477d"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#wall)"/>
+  <path d="M0 490h1200v230H0z" fill="#ddd5e8"/>
+  <path d="M70 70h410v315H70z" rx="8" fill="url(#glass)" stroke="#fff" stroke-width="12"/>
+  <path d="M273 75v305M75 225h400" stroke="#fff" stroke-width="10"/>
+  <path d="M89 350q72-118 144 0t145 0q51-81 93-6v34H89z" fill="#b5d5cf" opacity=".85"/>
+  <rect x="800" y="85" width="320" height="220" rx="12" fill="#24202c"/>
+  <rect x="818" y="103" width="284" height="184" rx="5" fill="#f8f6fb"/>
+  <circle cx="870" cy="160" r="25" fill="#6d28d9"/><path d="M920 151h150M920 172h115M850 220h220" stroke="#c8c0d3" stroke-width="10" stroke-linecap="round"/>
+  <path d="M280 445 600 352l320 93-320 106z" fill="url(#table)"/>
+  <path d="M378 479v111m444-111v111" stroke="#443657" stroke-width="22"/>
+  <path d="M325 532q-34-20-55 0v82q21 28 55 0zm605 0q34-20 55 0v82q-21 28-55 0z" fill="#6d28d9" opacity=".82"/>
+  <path d="M390 515q-30-20-52 0v78q22 27 52 0zm420 0q30-20 52 0v78q-22 27-52 0z" fill="#8b72ae"/>
+  <path d="M590 394h20v12h-20z" fill="#d9ccec"/><path d="M503 420q97-24 194 0" fill="none" stroke="#c8b9df" stroke-width="4"/>
+  <g fill="#6d28d9" opacity=".72"><circle cx="550" cy="390" r="5"/><circle cx="650" cy="390" r="5"/></g>
+  <path d="M1050 490q-4-110 55-110t55 110" fill="#a797bb"/><path d="M1080 483v-85m52 85v-85" stroke="#89799e" stroke-width="8"/>
+  <rect x="1033" y="484" width="95" height="15" rx="7" fill="#6d28d9"/>
+</svg>
