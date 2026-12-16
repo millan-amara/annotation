@@ -2,7 +2,6 @@ import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { useAuth, formatDate, profileFormValues, profileProblem, profileUpdate } from "../../lib/portal";
 import { COMPANY } from "../../data/company";
-import { findProject } from "../../data/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
 import ProfileFields from "../../components/portal/ProfileFields";
 import { Notice, Panel } from "../../components/portal/Controls";
@@ -51,7 +50,7 @@ function AccountCard({ email, memberSince }) {
 }
 
 export default function PortalProfile() {
-  const { user, profile, consents, refresh } = useAuth();
+  const { user, profile, consents, refresh, findProject } = useAuth();
   const [values, setValues] = useState(() => profileFormValues(profile));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

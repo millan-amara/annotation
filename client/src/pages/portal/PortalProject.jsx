@@ -15,7 +15,6 @@ import {
   missingAnswer,
   formatDate,
 } from "../../lib/portal";
-import { findProject } from "../../data/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
 import ConsentForm from "../../components/portal/ConsentForm";
 import ProjectQuestions from "../../components/portal/ProjectQuestions";
@@ -24,6 +23,7 @@ import { Button, ButtonLink } from "../../components/ui/Button";
 
 export default function PortalProject() {
   const { slug } = useParams();
+  const { findProject } = useAuth();
   const project = findProject(slug);
   if (!project) return <Navigate to="/user/dashboard" replace />;
   return <ProjectPage project={project} />;
@@ -36,17 +36,32 @@ function Brief({ project }) {
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-600">
           {[project.kind, project.location].filter(Boolean).join(" · ")}
         </p>
-        <p className="mt-2 text-sm text-ink-700 leading-relaxed">{project.summary}</p>
-        <p className="mt-3 text-sm text-ink-700">
-          <span className="font-medium text-ink-900">Categories: </span>
-          {project.categories.join(", ")}
-        </p>
+        <p className="mt-2 text-sm text-ink-700 leading-relaxed whitespace-pre-line">{project.summary}</p>
+        {project.categories.length > 0 && (
+          <p className="mt-3 text-sm text-ink-700">
+            <span className="font-medium text-ink-900">{project.categoriesLabel || "Categories"}: </span>
+            {project.categories.join(", ")}
+          </p>
+        )}
+        {project.needs.length > 0 && (
+          <p className="mt-3 text-sm text-ink-700">
+            <span className="font-medium text-ink-900">What you need: </span>
+            {project.needs.join("; ")}
+          </p>
+        )}
         <p className="mt-3 text-sm text-ink-700">
           <span className="font-medium text-ink-900">Payment: </span>
           {project.payment}
         </p>
+        <p className="mt-3 text-sm text-ink-700">
+          <span className="font-medium text-ink-900">How work is tracked: </span>
+          {project.contributorLogging
+            ? "you log your work under Submissions, and we review each entry."
+            : "we record your work from the project platform; reviews and earnings appear under Submissions."}
+        </p>
       </Panel>
 
+      {project.spec.length > 0 && (
       <Panel title="Specification: all work is checked against this">
         <dl className="divide-y divide-ink-100">
           {project.spec.map(([term, detail]) => (
@@ -57,6 +72,7 @@ function Brief({ project }) {
           ))}
         </dl>
       </Panel>
+      )}
     </>
   );
 }
@@ -185,7 +201,7 @@ function ApplicationPanel({ project, application, onChanged }) {
       {application.status === "approved" && application.drive_folder_url && (
         <div className="mt-5">
           <ButtonLink href={application.drive_folder_url} target="_blank" rel="noreferrer" variant="secondary">
-            Your upload folder <ExternalLink size={14} aria-hidden="true" />
+            Your work folder <ExternalLink size={14} aria-hidden="true" />
           </ButtonLink>
         </div>
       )}
@@ -208,6 +224,9 @@ function ProjectPage({ project }) {
 
   return (
     <PortalLayout title={project.title}>
+      {project.status === "draft" && (
+        <Notice>Draft: only admins can see this project. Open it from Admin, Projects.</Notice>
+      )}
       <Brief project={project} />
 
       {application && application.status !== "withdrawn" && (

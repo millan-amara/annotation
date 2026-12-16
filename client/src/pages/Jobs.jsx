@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -10,7 +10,8 @@ import { SpecTable } from '../components/ui/SpecTable';
 import { ButtonLink } from '../components/ui/Button';
 import { COMPANY } from '../data/company';
 import { SKILLS } from '../data/contributor';
-import { PAYMENT_TERMS, PROJECTS } from '../data/portal';
+import { PAYMENT_TERMS } from '../data/portal';
+import { projectFromRow } from '../lib/projects';
 import { PORTAL_ENABLED, PORTAL_SIGNIN, PORTAL_SIGNUP } from '../lib/portalEnabled';
 
 /**
@@ -19,7 +20,27 @@ import { PORTAL_ENABLED, PORTAL_SIGNIN, PORTAL_SIGNUP } from '../lib/portalEnabl
  * they are actually recruiting; there are no standing "example" listings or
  * past rates.
  */
-const OPEN_PROJECTS = PORTAL_ENABLED ? PROJECTS.filter((p) => p.open) : [];
+function useOpenProjects() {
+  const [projects, setProjects] = useState([]);
+  useEffect(() => {
+    if (!PORTAL_ENABLED) return undefined;
+    let live = true;
+    // Loaded on demand so the public page doesn't ship the Supabase client up front.
+    import('../lib/supabase').then(async ({ supabase }) => {
+      if (!supabase) return;
+      const { data } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('status', 'open')
+        .order('created_at', { ascending: false });
+      if (live && data) setProjects(data.map(projectFromRow));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return projects;
+}
 
 const STEPS = [
   {
@@ -70,13 +91,13 @@ function OpenProject({ project }) {
         {[project.kind, project.location].filter(Boolean).join(' · ')}
       </div>
       <h3 className="text-xl md:text-2xl font-semibold text-ink-950">{project.title}</h3>
-      <p className="mt-4 text-ink-700 leading-relaxed max-w-3xl">{project.summary}</p>
+      <p className="mt-4 text-ink-700 leading-relaxed max-w-3xl whitespace-pre-line">{project.summary}</p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {[
           [project.categoriesLabel || 'What it covers', project.categories],
           ['What you need', project.needs],
-        ].map(([title, items]) => (
+        ].filter(([, items]) => items.length > 0).map(([title, items]) => (
           <div key={title}>
             <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-500 mb-3">{title}</h4>
             <ul className="space-y-2">
@@ -105,6 +126,7 @@ function OpenProject({ project }) {
 }
 
 export default function JobsPage() {
+  const OPEN_PROJECTS = useOpenProjects();
   usePageMeta({
     title: 'Work with Peskaya | Contributors',
     description:

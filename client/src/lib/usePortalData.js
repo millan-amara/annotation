@@ -27,8 +27,7 @@ export function isInternationalBank(payout) {
 
 export function summarise(submissions, payments, now = new Date(), payout = null) {
   const totals = {
-    minutesSubmitted: 0,
-    minutesAccepted: 0,
+    logged: 0,       // work entries, across all projects and units
     pending: 0,
     earned: {},
     paid: {},
@@ -48,8 +47,7 @@ export function summarise(submissions, payments, now = new Date(), payout = null
   };
 
   for (const s of submissions) {
-    totals.minutesSubmitted += Number(s.minutes_submitted) || 0;
-    totals.minutesAccepted += Number(s.minutes_accepted) || 0;
+    totals.logged += 1;
     if (s.status === "pending") totals.pending += 1;
     const amount = Number(s.amount) || 0;
     if (amount && s.pay_period) {

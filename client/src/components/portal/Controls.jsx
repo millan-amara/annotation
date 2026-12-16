@@ -150,6 +150,9 @@ const pillTones = {
   paused: "bg-ink-100 text-ink-600",
   rejected: "bg-signal-error-soft text-signal-error",
   withdrawn: "bg-ink-100 text-ink-500",
+  draft: "bg-ink-100 text-ink-600",
+  open: "bg-signal-success-soft text-signal-success",
+  closed: "bg-ink-100 text-ink-500",
 };
 
 export function StatusPill({ status }) {

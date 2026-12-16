@@ -1,11 +1,9 @@
 import { COMPANY } from "./company";
 
 /**
- * Content for the contributor portal: projects, the questions each one asks,
- * and the consent wording contributors agree to.
- *
- * Adding a project means adding an entry to PROJECTS: its brief, its
- * questions, its spec and its terms. The pages render whatever is here.
+ * Fixed content for the contributor portal: account-level consent, the
+ * contributor agreement and payment terms. Projects are not here: they live
+ * in the database and are edited under Admin -> Projects (lib/projects.js).
  *
  * Consent wording follows docs/contributor-consent.md (Form A for the roster,
  * Form B per project) and is still a draft for legal review. The exact text of
@@ -159,21 +157,3 @@ export const PAYMENT_TERMS = {
   conversion:
     "We pay the fee for sending every payment. Payoneer, PayPal and international bank payments are sent in US dollars; any fee your bank or provider charges to receive or convert them is set by them. International bank transfers are sent once your balance reaches US$50; smaller balances carry over to the next month. Payments to M-Pesa and Kenyan bank accounts are sent in KES at the Central Bank of Kenya mean rate on the day we pay. Each payment shows the amount sent and any rate used.",
 };
-
-/**
- * Projects contributors can apply to. Empty while nothing is recruiting.
- *
- * Each entry: { slug, title, kind, location?, open, summary, categories,
- * categoriesLabel, needs, checklist, questions: [{ key, type: "multi" |
- * "number" | "text", label, hint?, options?, optional? }], payment,
- * spec: [[label, text]], consent: { version, notice: [{ heading, body }],
- * items: [{ key, required, text }] } }. Set `open: true` to list it on the
- * contributor page and dashboard. Project consent must say what is collected,
- * what it is used for, who receives it and how to withdraw: see
- * docs/contributor-consent.md (Form B).
- */
-export const PROJECTS = [];
-
-export function findProject(slug) {
-  return PROJECTS.find((p) => p.slug === slug);
-}

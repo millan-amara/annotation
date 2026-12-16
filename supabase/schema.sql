@@ -1,6 +1,9 @@
 -- Peskaya contributor portal: tables, access rules and triggers.
 --
--- Run once in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
+-- The complete current schema, for a brand-new database: SQL Editor -> New
+-- query -> paste -> Run. It already includes every file in migrations/, so
+-- after running it mark them all applied (docs/portal-setup.md) and let the
+-- GitHub workflow apply only newer ones.
 -- See docs/portal-setup.md for the rest of the setup.
 --
 -- Access model, enforced here rather than in the browser (the browser is not
@@ -150,6 +153,85 @@ create policy "Record own consent" on public.consents
   for insert with check (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
+-- Projects: created, opened and closed by admins under Admin -> Projects.
+-- ---------------------------------------------------------------------------
+
+create table public.projects (
+  slug text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title text not null,
+  kind text,                   -- e.g. 'Speech recording', shown above the title
+  location text,               -- e.g. 'Spain', when the project is limited to one place
+  status text not null default 'draft'
+    check (status in ('draft', 'open', 'closed')),
+  summary text not null default '',
+  categories_label text,       -- heading for `categories`, e.g. 'What you record'
+  categories text[] not null default '{}',
+  needs text[] not null default '{}',
+  checklist text[] not null default '{}',
+  -- [{ "key", "type": "multi" | "number" | "text", "label", "hint", "options", "optional" }]
+  questions jsonb not null default '[]',
+  -- [["Resolution", "1080p or higher"], ...]
+  spec jsonb not null default '[]',
+  payment text not null default '',
+  unit text not null default 'tasks'
+    check (unit in ('minutes', 'hours', 'items', 'tasks')),
+  rate numeric(10, 4) check (rate >= 0),   -- USD per unit; pre-fills review amounts
+  contributor_logging boolean not null default true,  -- false: admins record the work
+  -- Who the project recruits, for the contributor search:
+  -- { "language", "region", "level", "skill", "equipment", "country" }
+  target jsonb not null default '{}',
+  -- { "version": "1", "notice": [{ "heading", "body" }], "items": [{ "key", "required", "text" }] }
+  consent jsonb not null default '{"version": "1", "notice": [], "items": []}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- The consent version moves on whenever the wording changes, so approved
+-- contributors are asked to agree again; it is never set by the browser.
+create function public.guard_project()
+returns trigger
+language plpgsql
+as $$
+declare
+  previous integer;
+begin
+  new.updated_at := now();
+  if tg_op = 'INSERT' then
+    new.created_at := now();
+    new.consent := jsonb_set(new.consent, '{version}', '"1"');
+  else
+    previous := coalesce(nullif(split_part(old.consent ->> 'version', '.', 1), '')::integer, 0);
+    if (new.consent - 'version') is distinct from (old.consent - 'version') then
+      new.consent := jsonb_set(new.consent, '{version}', to_jsonb((previous + 1)::text));
+    else
+      new.consent := jsonb_set(new.consent, '{version}', to_jsonb(previous::text));
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger guard_project
+  before insert or update on public.projects
+  for each row execute function public.guard_project();
+
+alter table public.projects enable row level security;
+
+-- Anyone, signed in or not, can read projects that are open or closed: the
+-- public contributor page lists open ones. Drafts are for admins only.
+create policy "Read published projects, admins read all" on public.projects
+  for select using (status in ('open', 'closed') or public.is_admin());
+
+create policy "Admins create projects" on public.projects
+  for insert with check (public.is_admin());
+
+create policy "Admins edit projects" on public.projects
+  for update using (public.is_admin());
+
+create policy "Admins delete projects" on public.projects
+  for delete using (public.is_admin());
+
+-- ---------------------------------------------------------------------------
 -- Applications: one per contributor per project. Approval, the contributor's
 -- Drive folder and their answers to the project's questions live here, so
 -- being approved for one project says nothing about the next.
@@ -159,7 +241,7 @@ create table public.applications (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid()
     references public.profiles (id) on delete cascade,
-  project text not null,       -- a project slug from client/src/data/portal.js
+  project text not null references public.projects (slug) on update cascade,
   answers jsonb not null default '{}',
   status text not null default 'applied'
     check (status in ('applied', 'approved', 'paused', 'rejected', 'withdrawn')),
@@ -219,23 +301,26 @@ create policy "Update own application, admins update all" on public.applications
   for update using (user_id = auth.uid() or public.is_admin());
 
 -- ---------------------------------------------------------------------------
--- Submissions: a contributor logs a batch of footage they uploaded to Drive;
--- an admin reviews it and records accepted minutes, amount and feedback.
+-- Submissions: a work log. A contributor logs work done (a quantity in the
+-- project's unit), or an admin records it; an admin reviews it and records
+-- the quantity accepted, the amount and feedback.
 -- ---------------------------------------------------------------------------
 
 create table public.submissions (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid()
     references public.profiles (id) on delete cascade,
-  project text not null,
-  category text not null,
-  clip_count integer not null check (clip_count > 0),
-  minutes_submitted numeric(7, 1) not null check (minutes_submitted > 0),
-  files_url text not null,
+  project text not null references public.projects (slug) on update cascade,
+  category text,
+  clip_count integer check (clip_count > 0),
+  quantity numeric(7, 1) not null check (quantity > 0),
+  unit text not null default 'minutes'
+    check (unit in ('minutes', 'hours', 'items', 'tasks')),
+  files_url text,
   notes text,
   status text not null default 'pending'
     check (status in ('pending', 'accepted', 'partial', 'rejected')),
-  minutes_accepted numeric(7, 1) check (minutes_accepted >= 0),
+  quantity_accepted numeric(7, 1) check (quantity_accepted >= 0),
   amount numeric(10, 2) check (amount >= 0),
   currency text not null default 'USD',
   feedback text,
@@ -253,16 +338,21 @@ as $$
 begin
   if tg_op = 'INSERT' then
     new.created_at := now();
+    -- The unit is the project's, whatever the browser sent.
+    new.unit := coalesce((select p.unit from public.projects p where p.slug = new.project), new.unit);
     if not public.is_admin() then
       new.status := 'pending';
-      new.minutes_accepted := null;
+      new.quantity_accepted := null;
       new.amount := null;
       new.feedback := null;
       new.reviewed_at := null;
       new.pay_period := null;
+    elsif new.status <> 'pending' then
+      -- An admin recording work directly is also reviewing it.
+      new.reviewed_at := now();
     end if;
   elsif new.status is distinct from old.status
-    or new.minutes_accepted is distinct from old.minutes_accepted
+    or new.quantity_accepted is distinct from old.quantity_accepted
     or new.amount is distinct from old.amount then
     new.reviewed_at := now();
   end if;
@@ -299,7 +389,16 @@ create policy "Log submissions for approved projects" on public.submissions
         and a.project = submissions.project
         and a.status = 'approved'
     )
+    and exists (
+      select 1 from public.projects p
+      where p.slug = submissions.project
+        and p.status = 'open'
+        and p.contributor_logging
+    )
   );
+
+create policy "Admins record work" on public.submissions
+  for insert with check (public.is_admin());
 
 create policy "Admins review submissions" on public.submissions
   for update using (public.is_admin());
@@ -404,3 +503,40 @@ create policy "Admins correct payments" on public.payments
 
 create policy "Admins delete payments" on public.payments
   for delete using (public.is_admin());
+
+-- ---------------------------------------------------------------------------
+-- CV storage: a private bucket, one folder per contributor.
+-- ---------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'cvs',
+  'cvs',
+  false,
+  5242880,  -- 5 MB
+  array[
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
+)
+on conflict (id) do nothing;
+
+create policy "Upload own CV" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'cvs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Read own CV, admins read all" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'cvs'
+    and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin())
+  );
+
+create policy "Replace own CV" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'cvs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Delete own CV" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'cvs' and (storage.foldername(name))[1] = auth.uid()::text);

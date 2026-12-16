@@ -1,8 +1,8 @@
-import { Field, Input } from "./Controls";
+import { Field, Input, Textarea } from "./Controls";
 
 /**
- * Renders a project's `questions` from data/portal.js. Supported types:
- * "multi" (choose any of `options`) and "number".
+ * Renders a project's `questions` (set in Admin -> Projects). Supported types:
+ * "multi" (choose any of `options`), "number" and "text".
  */
 export default function ProjectQuestions({ questions, answers, onChange }) {
   const set = (key, value) => onChange({ ...answers, [key]: value });
@@ -41,6 +41,15 @@ export default function ProjectQuestions({ questions, answers, onChange }) {
               })}
             </div>
           </fieldset>
+        ) : q.type === "text" ? (
+          <Field key={q.key} label={q.label} hint={q.hint} optional={q.optional}>
+            <Textarea
+              rows={3}
+              required={!q.optional}
+              value={answers[q.key] ?? ""}
+              onChange={(e) => set(q.key, e.target.value)}
+            />
+          </Field>
         ) : (
           <Field key={q.key} label={q.label} hint={q.hint} optional={q.optional}>
             <Input

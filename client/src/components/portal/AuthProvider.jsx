@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { AuthContext } from "../../lib/portal";
+import { projectFromRow } from "../../lib/projects";
 
 export default function AuthProvider({ children }) {
   // undefined while the stored session is being read, null when signed out.
@@ -9,6 +10,8 @@ export default function AuthProvider({ children }) {
   const [consents, setConsents] = useState([]);
   const [payout, setPayout] = useState(null);
   const [applications, setApplications] = useState([]);
+  // Open and closed projects; admins also get drafts (enforced in the database).
+  const [projects, setProjects] = useState([]);
   const [loadedFor, setLoadedFor] = useState(null);
   const [error, setError] = useState(null);
 
@@ -24,7 +27,7 @@ export default function AuthProvider({ children }) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
-    const [p, c, pay, apps] = await Promise.all([
+    const [p, c, pay, apps, proj] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", userId).single(),
       supabase
         .from("consents")
@@ -33,12 +36,14 @@ export default function AuthProvider({ children }) {
         .order("created_at"),
       supabase.from("payout_details").select("*").eq("user_id", userId).maybeSingle(),
       supabase.from("applications").select("*").eq("user_id", userId),
+      supabase.from("projects").select("*").order("created_at", { ascending: false }),
     ]);
-    setError(p.error || c.error || pay.error || apps.error || null);
+    setError(p.error || c.error || pay.error || apps.error || proj.error || null);
     setProfile(p.data ?? null);
     setConsents(c.data ?? []);
     setPayout(pay.data ?? null);
     setApplications(apps.data ?? []);
+    setProjects((proj.data ?? []).map(projectFromRow));
     setLoadedFor(userId);
   }, [userId]);
 
@@ -53,6 +58,8 @@ export default function AuthProvider({ children }) {
     consents,
     payout,
     applications,
+    projects,
+    findProject: (slug) => projects.find((x) => x.slug === slug),
     error,
     refresh,
     loading: session === undefined || (userId !== null && loadedFor !== userId),

@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "../../lib/supabase";
-import { PAYOUT_METHOD_LABELS, describePayout, formatAmounts, formatDate, formatHours, formatMoney, periodLabel } from "../../lib/portal";
+import { PAYOUT_METHOD_LABELS, useAuth, describePayout, formatAmounts, formatDate, formatMoney, periodLabel } from "../../lib/portal";
+import { UNITS, formatQuantity } from "../../lib/projects";
 import { summarise } from "../../lib/usePortalData";
-import { PAYMENT_TERMS, PROJECTS, findProject } from "../../data/portal";
+import { PAYMENT_TERMS } from "../../data/portal";
 import {
   AVAILABILITY, EQUIPMENT, LEVELS, SKILLS,
   availabilityLabel, describeLanguage, describePair, equipmentLabel, skillLabel,
 } from "../../data/contributor";
 import PortalLayout from "../../components/portal/PortalLayout";
+import ProjectsTab from "../../components/portal/AdminProjects";
 import { Field, Input, Notice, Panel, Select, Spinner, StatusPill, Textarea } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
 
 const TABS = [
   { id: "contributors", label: "Contributors" },
+  { id: "projects", label: "Projects" },
   { id: "applications", label: "Applications" },
   { id: "review", label: "Review" },
   { id: "payments", label: "Payments" },
@@ -28,8 +31,16 @@ function whatsappLink(phone) {
   return `https://wa.me/${(phone || "").replace(/\D/g, "")}`;
 }
 
-function projectTitle(slug) {
-  return findProject(slug)?.title || slug;
+/** slug -> title, for projects the admin can see (all of them). */
+function useProjectTitle() {
+  const { findProject } = useAuth();
+  return (slug) => findProject(slug)?.title || slug;
+}
+
+/** What a quantity earns at the project's rate, or "" if it has none. */
+function amountFor(project, quantity) {
+  if (!project || project.rate === null || quantity === "" || quantity === null) return "";
+  return String(Math.round(Number(quantity) * project.rate * 100) / 100);
 }
 
 function useAdminData() {
@@ -116,6 +127,7 @@ function ApplicationRow({ application, profile, payout, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const dirty = status !== application.status || folder !== (application.drive_folder_url || "");
+  const { findProject } = useAuth();
   const project = findProject(application.project);
 
   const save = async () => {
@@ -135,7 +147,7 @@ function ApplicationRow({ application, profile, payout, onSaved }) {
         <div>
           <p className="text-sm font-medium text-ink-900">{profile?.full_name || profile?.email}</p>
           <p className="text-xs text-ink-500">
-            {projectTitle(application.project)} · applied {formatDate(application.created_at)}
+            {project?.title || application.project} · applied {formatDate(application.created_at)}
           </p>
         </div>
         <StatusPill status={application.status} />
@@ -163,8 +175,8 @@ function ApplicationRow({ application, profile, payout, onSaved }) {
             {APPLICATION_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </Select>
         </Field>
-        <Field label="Drive upload folder">
-          <Input type="url" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="https://drive.google.com/..." />
+        <Field label="Work folder or link" optional>
+          <Input type="url" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="https://..." />
         </Field>
         <Button onClick={save} loading={busy} disabled={!dirty}>Save</Button>
       </div>
@@ -174,6 +186,7 @@ function ApplicationRow({ application, profile, payout, onSaved }) {
 }
 
 function ApplicationsTab({ applications, byId, payouts, reload }) {
+  const { projects } = useAuth();
   const [project, setProject] = useState("all");
   const [status, setStatus] = useState("applied");
   const shown = applications.filter(
@@ -187,7 +200,7 @@ function ApplicationsTab({ applications, byId, payouts, reload }) {
         <div className="flex flex-wrap gap-2">
           <select value={project} onChange={(e) => setProject(e.target.value)} className={filterClass} aria-label="Project">
             <option value="all">All projects</option>
-            {PROJECTS.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
+            {projects.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
           </select>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={filterClass} aria-label="Status">
             {["all", ...APPLICATION_STATUSES].map((s) => <option key={s} value={s}>{s}</option>)}
@@ -257,7 +270,7 @@ function csvCell(value) {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-function downloadCsv(rows, applications) {
+function downloadCsv(rows, applications, projectTitle) {
   const header = [
     "Name", "Email", "Phone", "Country", "City", "Timezone", "Languages", "Translation pairs",
     "Skills", "Equipment", "Availability", "Experience", "Portfolio", "CV on file", "Heard from", "Projects", "Joined",
@@ -312,8 +325,9 @@ function CountsByLanguage({ profiles }) {
  * es-ES speakers in Spain with a headset) and export them, or copy their
  * emails to write to them all at once.
  */
-function ContributorsTab({ profiles, applications, payouts }) {
-  const [f, setF] = useState(EMPTY_FILTERS);
+function ContributorsTab({ profiles, applications, payouts, initialFilters }) {
+  const projectTitle = useProjectTitle();
+  const [f, setF] = useState({ ...EMPTY_FILTERS, ...initialFilters });
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(false);
   const set = (key) => (e) => setF({ ...f, [key]: e.target.value });
@@ -373,7 +387,7 @@ function ContributorsTab({ profiles, applications, payouts }) {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={() => setF(EMPTY_FILTERS)}>Clear</Button>
-          <Button variant="secondary" onClick={() => downloadCsv(shown, applications)} disabled={!shown.length}>
+          <Button variant="secondary" onClick={() => downloadCsv(shown, applications, projectTitle)} disabled={!shown.length}>
             Export CSV ({shown.length})
           </Button>
           <Button variant="secondary" onClick={copyEmails} disabled={!shown.length}>
@@ -448,15 +462,30 @@ function ContributorsTab({ profiles, applications, payouts }) {
 
 function ReviewRow({ submission, contributor, onSaved }) {
   const s = submission;
+  const { findProject } = useAuth();
+  const project = findProject(s.project);
+  const startQuantity = s.quantity_accepted ?? s.quantity;
   const [values, setValues] = useState({
     status: s.status === "pending" ? "accepted" : s.status,
-    minutes_accepted: s.minutes_accepted ?? s.minutes_submitted,
-    amount: s.amount ?? "",
+    quantity_accepted: startQuantity,
+    amount: s.amount ?? amountFor(project, startQuantity),
     feedback: s.feedback ?? "",
   });
+  // The amount follows the accepted quantity until it is edited by hand.
+  const [amountEdited, setAmountEdited] = useState(s.amount !== null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (key) => (e) => setValues({ ...values, [key]: e.target.value });
+  const setQuantity = (e) =>
+    setValues({
+      ...values,
+      quantity_accepted: e.target.value,
+      amount: amountEdited ? values.amount : amountFor(project, e.target.value),
+    });
+  const setStatus = (e) => {
+    const status = e.target.value;
+    setValues({ ...values, status, ...(status === "rejected" && !amountEdited ? { amount: "0" } : {}) });
+  };
 
   const save = async () => {
     setBusy(true);
@@ -464,7 +493,7 @@ function ReviewRow({ submission, contributor, onSaved }) {
       .from("submissions")
       .update({
         status: values.status,
-        minutes_accepted: values.status === "rejected" ? 0 : Number(values.minutes_accepted),
+        quantity_accepted: values.status === "rejected" ? 0 : Number(values.quantity_accepted),
         amount: values.amount === "" ? null : Number(values.amount),
         currency: PAYMENT_TERMS.currency,
         feedback: values.feedback.trim() || null,
@@ -480,35 +509,47 @@ function ReviewRow({ submission, contributor, onSaved }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-sm font-medium text-ink-900">
-            {contributor?.full_name || contributor?.email} · {s.category}
+            {contributor?.full_name || contributor?.email}
+            {s.category && <span className="font-normal text-ink-600"> · {s.category}</span>}
           </p>
           <p className="text-xs text-ink-500">
-            {formatDate(s.created_at)} · {s.project} · {s.clip_count} clips · {formatHours(s.minutes_submitted)}
+            {formatDate(s.created_at)} · {project?.title || s.project} · {formatQuantity(s.quantity, s.unit)}
           </p>
         </div>
         <StatusPill status={s.status} />
       </div>
       {s.notes && <p className="mt-2 text-sm text-ink-700">{s.notes}</p>}
-      <a href={s.files_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-accent-700 hover:underline">
-        Open files <ExternalLink size={13} aria-hidden="true" />
-      </a>
+      {s.files_url && (
+        <a href={s.files_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-accent-700 hover:underline">
+          Open files <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      )}
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Field label="Result">
-          <Select value={values.status} onChange={set("status")}>
+          <Select value={values.status} onChange={setStatus}>
             {REVIEW_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
           </Select>
         </Field>
-        <Field label="Minutes accepted">
-          <Input type="number" min="0" step="0.5" value={values.minutes_accepted} onChange={set("minutes_accepted")} disabled={values.status === "rejected"} />
+        <Field label={`${(UNITS[s.unit] || UNITS.tasks).many} accepted`}>
+          <Input type="number" min="0" step="any" value={values.quantity_accepted} onChange={setQuantity} disabled={values.status === "rejected"} />
         </Field>
-        <Field label={`Amount (${PAYMENT_TERMS.currency})`}>
-          <Input type="number" min="0" step="0.01" value={values.amount} onChange={set("amount")} />
+        <Field label={`Amount (${PAYMENT_TERMS.currency})`} hint={project?.rate != null ? `At ${project.rate} per ${(UNITS[s.unit] || UNITS.tasks).one}` : undefined}>
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            value={values.amount}
+            onChange={(e) => {
+              setAmountEdited(true);
+              set("amount")(e);
+            }}
+          />
         </Field>
       </div>
       <div className="mt-3">
         <Field label="Feedback to contributor">
-          <Textarea value={values.feedback} onChange={set("feedback")} placeholder="e.g. Clips 3 and 7 had shaky start shots; the rest passed." />
+          <Textarea value={values.feedback} onChange={set("feedback")} placeholder="e.g. Items 3 and 7 missed the spec on background noise; the rest passed." />
         </Field>
       </div>
       <div className="mt-3 flex items-center gap-3">
@@ -519,11 +560,134 @@ function ReviewRow({ submission, contributor, onSaved }) {
   );
 }
 
-function ReviewTab({ submissions, byId, reload }) {
+const EMPTY_RECORD = { project: "", user_id: "", category: "", quantity: "", amount: "", notes: "", feedback: "" };
+
+/**
+ * Work that happens on a client's platform is recorded here by an admin,
+ * already reviewed, instead of being logged by the contributor.
+ */
+function RecordWork({ applications, byId, onSaved }) {
+  const { projects } = useAuth();
+  const choices = projects.filter((p) => p.status !== "draft");
+  const [v, setV] = useState({ ...EMPTY_RECORD, project: choices.find((p) => !p.contributorLogging)?.slug || choices[0]?.slug || "" });
+  const [amountEdited, setAmountEdited] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  if (!choices.length) return null;
+
+  const project = choices.find((p) => p.slug === v.project);
+  const unit = UNITS[project?.unit] || UNITS.tasks;
+  const people = applications
+    .filter((a) => a.project === v.project && a.status === "approved")
+    .map((a) => byId[a.user_id])
+    .filter(Boolean)
+    .sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
+  const set = (key) => (e) => setV({ ...v, [key]: e.target.value });
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setSaved("");
+    const { error: insertError } = await supabase.from("submissions").insert({
+      user_id: v.user_id,
+      project: v.project,
+      category: v.category || null,
+      quantity: Number(v.quantity),
+      quantity_accepted: Number(v.quantity),
+      status: "accepted",
+      amount: v.amount === "" ? null : Number(v.amount),
+      currency: PAYMENT_TERMS.currency,
+      notes: v.notes.trim() || null,
+      feedback: v.feedback.trim() || null,
+    });
+    setBusy(false);
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    setSaved(`Recorded for ${byId[v.user_id]?.full_name}.`);
+    setV({ ...EMPTY_RECORD, project: v.project });
+    setAmountEdited(false);
+    onSaved();
+  };
+
+  return (
+    <Panel title="Record work">
+      <p className="mb-4 text-sm text-ink-600">
+        For work done on a client platform: record it here as already accepted. It counts
+        towards this month's pay.
+      </p>
+      <form onSubmit={save} className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Project">
+            <Select value={v.project} onChange={(e) => { setV({ ...EMPTY_RECORD, project: e.target.value }); setAmountEdited(false); }}>
+              {choices.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
+            </Select>
+          </Field>
+          <Field label="Contributor" hint={people.length ? undefined : "Nobody is approved on this project yet."}>
+            <Select required value={v.user_id} onChange={set("user_id")}>
+              <option value="">Choose</option>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}
+            </Select>
+          </Field>
+          {project?.categories.length > 0 && (
+            <Field label={project.categoriesLabel || "Category"} optional>
+              <Select value={v.category} onChange={set("category")}>
+                <option value="">None</option>
+                {project.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+              </Select>
+            </Field>
+          )}
+          <Field label={`${unit.many} accepted`}>
+            <Input
+              type="number"
+              required
+              min="0"
+              step="any"
+              value={v.quantity}
+              onChange={(e) =>
+                setV({ ...v, quantity: e.target.value, amount: amountEdited ? v.amount : amountFor(project, e.target.value) })
+              }
+            />
+          </Field>
+          <Field label={`Amount (${PAYMENT_TERMS.currency})`}>
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              value={v.amount}
+              onChange={(e) => {
+                setAmountEdited(true);
+                set("amount")(e);
+              }}
+            />
+          </Field>
+          <Field label="What it covers" optional hint="e.g. 'Week of 7 Dec, platform report'">
+            <Input value={v.notes} onChange={set("notes")} />
+          </Field>
+        </div>
+        <Field label="Feedback to contributor" optional>
+          <Textarea rows={2} value={v.feedback} onChange={set("feedback")} />
+        </Field>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={busy} disabled={!v.user_id}>Record</Button>
+          <Notice tone="error">{error}</Notice>
+          <Notice tone="success">{saved}</Notice>
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function ReviewTab({ submissions, applications, byId, reload }) {
   const [filter, setFilter] = useState("pending");
   const shown = filter === "all" ? submissions : submissions.filter((s) => s.status === filter);
 
   return (
+    <>
+    <RecordWork applications={applications} byId={byId} onSaved={reload} />
     <Panel
       title={`Submissions (${shown.length})`}
       action={
@@ -542,6 +706,7 @@ function ReviewTab({ submissions, byId, reload }) {
         </ul>
       )}
     </Panel>
+    </>
   );
 }
 
@@ -771,6 +936,12 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
 export default function PortalAdmin() {
   const data = useAdminData();
   const [tab, setTab] = useState("contributors");
+  // A search started from a project's "Find matching contributors".
+  const [search, setSearch] = useState({ filters: {}, n: 0 });
+  const findContributors = (target) => {
+    setSearch((prev) => ({ filters: target, n: prev.n + 1 }));
+    setTab("contributors");
+  };
   const byId = useMemo(
     () => Object.fromEntries(data.profiles.map((p) => [p.id, p])),
     [data.profiles]
@@ -806,9 +977,14 @@ export default function PortalAdmin() {
       ) : (
         <>
           {tab === "applications" && <ApplicationsTab {...data} byId={byId} />}
-          {tab === "review" && <ReviewTab submissions={data.submissions} byId={byId} reload={data.reload} />}
+          {tab === "projects" && (
+            <ProjectsTab applications={data.applications} submissions={data.submissions} onFindContributors={findContributors} />
+          )}
+          {tab === "review" && (
+            <ReviewTab submissions={data.submissions} applications={data.applications} byId={byId} reload={data.reload} />
+          )}
           {tab === "payments" && <PaymentsTab {...data} byId={byId} />}
-          {tab === "contributors" && <ContributorsTab {...data} />}
+          {tab === "contributors" && <ContributorsTab key={search.n} {...data} initialFilters={search.filters} />}
         </>
       )}
     </PortalLayout>

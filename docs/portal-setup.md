@@ -52,6 +52,11 @@ What each migration does:
 - `005_cv_uploads.sql` adds the optional CV upload: a `cv_path` column and a
   private `cvs` storage bucket that only the contributor and admins can read.
   A fresh project runs this after `schema.sql`.
+- `006_projects.sql` moves projects out of the code into a `projects` table
+  edited under Admin -> Projects. Submissions become generic: a `quantity` in
+  the project's unit (minutes, hours, items or tasks) instead of clips and
+  minutes, with category and file link optional. Admins can record work
+  directly for projects that run on a client's platform.
 
 ## 2. Configure sign-in
 
@@ -97,14 +102,32 @@ Sign out and back in; an **Admin** tab appears.
 
 ## Adding a project
 
-Projects are defined in `client/src/data/portal.js`, in `PROJECTS`. Each one
-has its brief, its `questions` (asked when someone applies; answers are stored
-on the application), its spec and its consent terms. The shape of an entry is
-described in the comment above `PROJECTS`; give it a unique `slug` and set
-`open: true`. The portal pages, the Jobs page and
-the admin filters pick it up from there. Changing an existing project's terms
-means bumping its `consent.version`; approved contributors are then asked to
-agree again before logging more work.
+Admin -> Projects -> **New project**. A project starts as a draft, which only
+admins can see; preview it with **View**.
+
+- **Basics**: title, link name (fixed once created), kind of work, where,
+  and a summary. While open, the summary is shown on the public Work with
+  Peskaya page.
+- **The brief**: what contributors need, the checklist shown beside the log
+  form, categories (with a name for them, e.g. Scenario) and the
+  specification, one `Label: requirement` per line.
+- **Work and pay**: the unit work is counted in, the rate per unit (used to
+  pre-fill amounts in review), and the payment line contributors read. Untick
+  **Contributors log their own work** when the work happens on a client
+  platform; you then record it under Review -> Record work.
+- **Application questions**: multiple choice, number or free text.
+- **Project terms**: **Use standard terms** fills in the usual sections
+  (from `docs/contributor-consent.md`). Replace every [bracketed placeholder];
+  the project can't open until you do.
+- **Who we're looking for**: the language, variety, country, skill and
+  equipment the project needs. **Find matching contributors** opens the
+  contributor search with those filters.
+
+Set the status to **open** to list it and take applications, and **closed**
+when recruiting ends; approved contributors keep access to a closed project.
+Every saved change to the terms makes a new version, and approved
+contributors must agree again before they log more work. A draft can be
+deleted until someone applies.
 
 ## Day-to-day
 
@@ -121,16 +144,18 @@ agree again before logging more work.
    the brief, answer the project's questions and agree to its terms.
 4. **Approving**: applications appear under Admin -> Applications, filtered to
    `applied`. Check the answers, message them on WhatsApp (the number is a
-   link), then set the status to `approved` and paste in their Drive folder
-   link. Approval is per project; approving someone for one project gives
+   link), then set the status to `approved`, adding a work folder or platform link
+   if the project uses one. Approval is per project; approving someone for one project gives
    them nothing on another.
-   - Create one Drive folder per contributor per project, shared with them as
-     editor.
-   - Only approved contributors can log batches for that project; the
-     database enforces it.
-5. **Review**: Admin -> Review lists pending batches. Open the files, check
-   each clip against the spec, then record minutes accepted, amount earned and
-   feedback. The contributor sees this immediately.
+   - For uploads, create one folder per contributor per project, shared with
+     them as editor.
+   - Only approved contributors can log work on that project; the database
+     enforces it.
+5. **Review**: Admin -> Review lists pending work. Check it against the
+   spec, then record the quantity accepted, the amount (pre-filled from the
+   project's rate) and feedback. The contributor sees this immediately. For
+   platform-based projects, use **Record work** at the top of the tab to
+   enter accepted work directly.
 6. **Pay, monthly**: work counts towards the month you accept it in review,
    and each month is paid by the 15th of the next (`PAYMENT_TERMS` in
    `client/src/data/portal.js`). Amounts are in USD.

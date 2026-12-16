@@ -99,11 +99,6 @@ export function describePayout(payout) {
   }
 }
 
-export function formatHours(minutes) {
-  const hours = (Number(minutes) || 0) / 60;
-  return `${hours.toFixed(1)} h`;
-}
-
 export function formatMoney(amount, currency = "USD") {
   // Shillings are paid in whole units; dollars to the cent.
   const digits = currency === "KES" ? 0 : 2;
@@ -249,7 +244,7 @@ export function applicationMessage(application, profile) {
     case "applied":
       return `Application received. We'll contact you at ${profile.email} or ${profile.phone} once we've reviewed it.`;
     case "approved":
-      return "You're in. Work to the brief, upload to your folder, and log each batch under Submissions.";
+      return "You're in. Work to the brief; the project page says how your work is logged and reviewed.";
     case "paused":
       return "Your place on this project is paused, so new batches can't be logged for now.";
     case "rejected":
@@ -280,7 +275,7 @@ export function missingAnswer(project, answers) {
   for (const q of project.questions) {
     if (q.optional) continue;
     const value = answers[q.key];
-    if (q.type === "multi" ? !value?.length : value === "" || value === null) {
+    if (q.type === "multi" ? !value?.length : value === null || String(value ?? "").trim() === "") {
       return q.type === "multi" ? `${q.label} Choose at least one.` : `Please answer: ${q.label}`;
     }
   }
@@ -292,7 +287,9 @@ export function cleanAnswers(project, answers) {
   const out = {};
   for (const q of project.questions) {
     const value = answers[q.key];
-    out[q.key] = q.type === "number" ? (value === "" ? null : Number(value)) : value;
+    if (q.type === "number") out[q.key] = value === "" ? null : Number(value);
+    else if (q.type === "text") out[q.key] = String(value ?? "").trim() || null;
+    else out[q.key] = value;
   }
   return out;
 }

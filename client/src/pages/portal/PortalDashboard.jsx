@@ -6,10 +6,8 @@ import {
   applicationMessage,
   hasConsented,
   formatAmounts,
-  formatHours,
 } from "../../lib/portal";
 import { useContributorData } from "../../lib/usePortalData";
-import { PROJECTS } from "../../data/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
 import { GettingStarted, HelpCard } from "../../components/portal/DashboardAside";
 import { NextPaymentStat } from "../../components/portal/Money";
@@ -29,7 +27,7 @@ function ProjectCard({ project, application, consents, profile }) {
       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-600">
         {[project.kind, project.location].filter(Boolean).join(" · ")}
       </p>
-      <p className="mt-2 text-sm text-ink-700 leading-relaxed">{project.summary}</p>
+      <p className="mt-2 text-sm text-ink-700 leading-relaxed line-clamp-4 whitespace-pre-line">{project.summary}</p>
       {status && <p className="mt-3 text-sm text-ink-900">{applicationMessage(application, profile)}</p>}
 
       {status === "approved" && !termsCurrent && (
@@ -45,13 +43,13 @@ function ProjectCard({ project, application, consents, profile }) {
         {status === "approved" && (
           <>
             {termsCurrent ? (
-              <ButtonLink to="/user/submissions">Log a submission</ButtonLink>
+              <ButtonLink to="/user/submissions">{project.contributorLogging ? "Log work" : "Your work"}</ButtonLink>
             ) : (
               <ButtonLink to={brief}>Review the terms</ButtonLink>
             )}
             {application.drive_folder_url && (
               <ButtonLink href={application.drive_folder_url} target="_blank" rel="noreferrer" variant="secondary">
-                Your upload folder <ExternalLink size={14} aria-hidden="true" />
+                Your work folder <ExternalLink size={14} aria-hidden="true" />
               </ButtonLink>
             )}
           </>
@@ -62,21 +60,23 @@ function ProjectCard({ project, application, consents, profile }) {
       </div>
 
       {status === "approved" && !application.drive_folder_url && (
-        <p className="mt-4 text-sm text-ink-500">Your upload folder will appear here once we've set it up.</p>
+        <p className="mt-4 text-sm text-ink-500">If the project uses a shared folder or platform link, it will appear here.</p>
       )}
     </Panel>
   );
 }
 
 export default function PortalDashboard() {
-  const { profile, consents, payout, applications } = useAuth();
+  const { profile, consents, payout, applications, projects } = useAuth();
   const { totals, error } = useContributorData(profile.id, payout);
   const firstName = profile.full_name.split(" ")[0];
   const approvedAny = applications.some((a) => a.status === "approved");
-  const shown = PROJECTS.filter((p) => p.open || applicationFor(applications, p.slug));
-  const hasActivity = approvedAny || totals.minutesSubmitted > 0;
+  const shown = projects.filter(
+    (p) => p.open || (p.status !== "draft" && applicationFor(applications, p.slug))
+  );
+  const hasActivity = approvedAny || totals.logged > 0;
   const appliedAny = applications.some((a) => a.status !== "withdrawn");
-  const firstOpen = PROJECTS.find((p) => p.open);
+  const firstOpen = projects.find((p) => p.open);
 
   const steps = [
     { label: "Create your account", done: true },
@@ -100,10 +100,10 @@ export default function PortalDashboard() {
       hint: "Payoneer, PayPal, bank or M-Pesa, so we can pay you.",
     },
     {
-      label: "Log your first batch",
-      done: totals.minutesSubmitted > 0,
+      label: "Get your first work reviewed",
+      done: totals.logged > 0,
       to: "/user/submissions",
-      hint: "Upload to your folder, then log it here for review.",
+      hint: "Reviews, feedback and earnings appear under Submissions.",
     },
   ];
 
@@ -129,8 +129,8 @@ export default function PortalDashboard() {
 
       {hasActivity && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Submitted" value={formatHours(totals.minutesSubmitted)} />
-          <Stat label="Accepted" value={formatHours(totals.minutesAccepted)} hint="after review" />
+          <Stat label="Work logged" value={totals.logged} hint="entries" />
+          <Stat label="Awaiting review" value={totals.pending} />
           <Stat label="Earned" value={formatAmounts(totals.earned)} hint="all time" />
           <NextPaymentStat totals={totals} />
         </div>
