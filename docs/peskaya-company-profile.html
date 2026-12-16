@@ -5,7 +5,22 @@
 <title>Peskaya | Company Profile</title>
 <style>
 @page{size:A4;margin:0}*{box-sizing:border-box}html{background:#e9e7ed}body{margin:0;color:#17151d;font:10.5pt/1.5 Inter,"Segoe UI",Arial,sans-serif}.page{width:210mm;height:297mm;margin:12mm auto;background:#fff;position:relative;overflow:hidden;padding:19mm 20mm 17mm;page-break-after:always}.page:last-child{page-break-after:auto}.violet{color:#6d28d9}.eyebrow{text-transform:uppercase;letter-spacing:.17em;font-size:8pt;font-weight:700;color:#6d28d9}.brand{display:flex;align-items:center;gap:10px;font-size:17pt;font-weight:700;letter-spacing:-.04em}.brand img{width:35px;height:35px}.foot{position:absolute;left:20mm;right:20mm;bottom:9mm;display:flex;justify-content:space-between;border-top:1px solid #e8e5ed;padding-top:5px;color:#77717f;font-size:8pt}.h1{font-size:38pt;line-height:1.04;letter-spacing:-.055em;margin:14mm 0 7mm}.h2{font-size:25pt;line-height:1.12;letter-spacing:-.04em;margin:4mm 0 5mm}.lead{font-size:14pt;line-height:1.5;color:#56515e;max-width:150mm}.small{font-size:9pt;color:#696472}.rule{height:1px;background:#e8e5ed;margin:8mm 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.card{background:#f7f5fa;border-radius:4mm;padding:6mm}.card h3{font-size:12pt;margin:0 0 2mm}.card p{margin:0;color:#5e5967;font-size:9.5pt}.metric{font-size:27pt;font-weight:750;letter-spacing:-.06em;color:#6d28d9}.metric-label{font-size:9pt;color:#56515e}.photo{border:1.5px dashed #aaa1b4;border-radius:4mm;background:linear-gradient(135deg,#f5f1fa,#ece6f5);display:flex;align-items:center;justify-content:center;text-align:center;color:#716a7a;padding:8mm;min-height:55mm}.photo strong{display:block;color:#403a49;font-size:11pt;margin-bottom:2mm}.dark{background:#17131f;color:white}.dark .eyebrow{color:#c2a7ff}.dark .foot{border-color:#484252;color:#c1bbc9}.cover{padding-top:20mm;background:radial-gradient(ellipse at 85% 18%,#382064 0,transparent 43%),#17131f;color:white}.cover .brand{color:white}.cover .h1{font-size:43pt;max-width:150mm;margin-top:36mm}.cover .lead{color:#d1cbd9}.cover .tag{display:inline-block;border:1px solid #675b76;border-radius:99px;padding:2.5mm 5mm;color:#e8e1ef;font-size:9pt;margin:7mm 2mm 0 0}.cover .orb{position:absolute;right:18mm;top:70mm;width:55mm;height:55mm;border-radius:50%;border:1px solid #8467b5;opacity:.7}.cover .orb:before,.cover .orb:after{content:"";position:absolute;inset:8mm;border:1px solid #8467b5;border-radius:50%}.cover .orb:after{inset:18mm;background:#6d28d9;border:0}.note{border-left:3px solid #6d28d9;padding:3mm 5mm;background:#f7f4fb;color:#57515f;font-size:9pt}.process{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:6mm}.step{border-top:2px solid #6d28d9;padding-top:3mm}.step b{display:block;font-size:11pt}.step span{font-size:8.5pt;color:#696472}.list{padding-left:5mm;margin:2mm 0;color:#56515e}.list li{margin:1.5mm 0}.contact{font-size:12pt;color:#292431}.legal{font-size:8.5pt;color:#6a6470}
-.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:7mm}.person{background:#f7f5fa;border-radius:3mm;overflow:hidden;text-align:center;padding:2.5mm}.person img{display:block;width:100%;height:38mm;object-fit:cover;object-position:center 25%;border-radius:2mm;background:#e6e0ed}.person b{display:block;margin-top:2mm;font-size:9pt}.person span{font-size:7pt;color:#77717f}.office-art{width:100%;height:59mm;object-fit:cover;border-radius:4mm;display:block}.illustration-label{font-size:7.5pt;color:#77717f;margin-top:1.5mm}
+html{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.cover .orb{top:39mm;right:20mm}
+.cover .h1{max-width:165mm;margin-top:29mm}
+.cover .eyebrow{color:#d2bdff}
+.dark .lead{color:#ede7f6}
+.dark a{color:white;text-underline-offset:4px;text-decoration-color:#ac87f7}
+.stage{display:grid;grid-template-columns:12mm 48mm 1fr;gap:4mm;padding:6mm 0;border-top:1px solid #ded7eb}
+.stage b{font-size:12pt}
+.stage p{margin:0;color:#56515e}
+.example{background:#f5f2fb;border-radius:4mm;padding:7mm;margin-top:9mm}
+.example h3{margin:2mm 0}
+.example p{margin:0}
+.dark .grid{gap:8mm}
+.dark .grid p{font-size:12pt;line-height:1.8}
+.dark .rule{background:#514660}
+.card p,.metric-label{font-size:10.5pt}
 @media print{html{background:white}.page{margin:0;box-shadow:none}}
 </style>
 </head>
@@ -14,55 +29,68 @@
  <div class="brand"><img src="../brand/png/peskaya-logo-300.png" alt="">Peskaya</div>
  <div class="orb"></div>
  <div class="eyebrow" style="margin-top:36mm">Company profile · 2026</div>
- <h1 class="h1">People-powered data for AI.</h1>
- <p class="lead">Data collection, annotation and model review. Delivered by managed teams from Nairobi.</p>
- <div><span class="tag">Managed data operations</span><span class="tag">Africa · Europe · America · Global</span></div>
+ <h1 class="h1">People-powered<br>data for AI.</h1>
+ <p class="lead">Our team manages data collection, annotation and model evaluation for multilingual AI projects.</p>
  <div style="position:absolute;bottom:32mm;left:20mm"><div class="eyebrow">Prepared for supplier review</div><p style="margin:2mm 0 0;color:#d1cbd9">Peskaya Limited &nbsp;·&nbsp; peskaya.com</p></div>
  <div class="foot"><span>AI data operations</span><span>01</span></div>
 </section>
 <section class="page">
- <div class="eyebrow">01 / Company</div><h2 class="h2">A delivery partner built around people, process and clear scope.</h2>
- <p class="lead">Peskaya builds and manages contributor teams for data collection, annotation and model review. We coordinate the work from recruitment and onboarding through supervision, quality review and delivery.</p>
+ <div class="eyebrow">01 / Company</div><h2 class="h2">One team from recruitment to delivery.</h2>
+ <p class="lead">We recruit contributors, manage production and review the work against your acceptance criteria.</p>
  <div class="rule"></div>
- <div class="grid3"><div class="card"><div class="metric">28</div><div class="metric-label">In-house personnel</div></div><div class="card"><div class="metric">600</div><div class="metric-label">Freelancers coordinated at scale*</div></div><div class="card"><div class="metric">Nairobi</div><div class="metric-label">Operating base</div></div></div>
- <div style="margin-top:7mm"><h3>How we work</h3><p>Each engagement starts with the task specification, languages, volume, timelines and acceptance criteria. We confirm staffing feasibility, then recruit or allocate contributors and establish the workflow before production begins.</p><p>We handle contributor management and payments as one supplier, giving clients a clear point of contact throughout delivery.</p></div>
- <div class="note" style="margin-top:6mm"><b>Experience note.</b> Peskaya Limited was incorporated in 2025. Delivery experience from 2017 onward refers to the founder’s independent-contractor work before incorporation; it is not represented as Peskaya company history.</div>
+ <div class="grid3"><div class="card"><div class="metric">28</div><div class="metric-label">In-house team members</div></div><div class="card"><div class="metric">Up to 600</div><div class="metric-label">Freelancers, depending on project scope</div></div><div class="card"><div class="metric">Nairobi</div><div class="metric-label">Operating base</div></div></div>
+ <h3 style="margin-top:12mm">What we agree before work begins</h3>
+ <p>We review your task instructions, sample data and delivery dates. For each language or region, we check how many qualified contributors are available and agree on a realistic batch size and review schedule.</p>
+ <p>Our coordination capacity depends on the skills, languages and timeline your project requires. We confirm the team size for your brief before committing to volume.</p>
+ <div class="example"><div class="eyebrow">Working with Peskaya</div>
+ <h3>One point of contact</h3><p>Your project manager coordinates assignments, answers contributor questions and brings decisions about ambiguous cases to you. Peskaya handles contributor contracts and payments.</p></div>
  <div class="foot"><span>Peskaya Limited · Company profile</span><span>02</span></div>
 </section>
 <section class="page">
- <div class="eyebrow">02 / Our people</div><h2 class="h2">The people behind the work.</h2>
- <div class="roster">
-  <div class="person"><img src="../brand/people/ade.jpg" alt="Adelaide"><b>Adelaide</b><span>PM</span></div><div class="person"><img src="../brand/people/ann.jpg" alt="Annita"><b>Annita</b><span>PM</span></div><div class="person"><img src="../brand/people/arnold.jpg" alt="Arnold"><b>Arnold</b><span>PM</span></div><div class="person"><img src="../brand/people/bobby2.jpeg" alt="Boffin"><b>Boffin</b><span>PM</span></div>
-  <div class="person"><img src="../brand/people/brian.jpeg" alt="Brian"><b>Brian</b><span>PM</span></div><div class="person"><img src="../brand/people/don.jpeg" alt="Donald"><b>Donald</b><span>PM</span></div><div class="person"><img src="../brand/people/frida.jpg" alt="Fridah"><b>Fridah</b><span>PM</span></div><div class="person"><img src="../brand/people/huh3.jpeg" alt="Hughes"><b>Hughes</b><span>Founder</span></div>
-  <div class="person"><img src="../brand/people/lisa3.jpeg" alt="Caroline"><b>Caroline</b><span>PM</span></div><div class="person"><img src="../brand/people/sham.jpeg" alt="Wema"><b>Wema</b><span>PM</span></div><div class="person"><img src="../brand/people/violet.jpg" alt="Violet"><b>Violet</b><span>PM</span></div>
+ <div class="eyebrow">02 / Services</div><h2 class="h2">Speech, vision and language data.</h2>
+ <p class="lead">We build and review datasets for training and evaluating AI systems. Each assignment starts with examples of the output you expect.</p>
+ <div class="grid" style="margin-top:9mm">
+  <div class="card"><div class="eyebrow">01 / Speech</div><h3>Audio transcription</h3><p>We segment recordings, label speakers and align transcripts to timestamps. For phonetic work, we can transcribe using the International Phonetic Alphabet.</p></div>
+  <div class="card"><div class="eyebrow">02 / Vision</div><h3>Image and video annotation</h3><p>We collect object and product images to your capture brief, annotate images and video, and segment objects according to your labeling rules.</p></div>
+  <div class="card"><div class="eyebrow">03 / Language</div><h3>Text creation and review</h3><p>Contributors write prompts and responses, assess relevance and review content against your moderation guidelines.</p></div>
+  <div class="card"><div class="eyebrow">04 / Evaluation</div><h3>Model response grading</h3><p>Reviewers compare outputs, rank responses by preference and score individual answers using your evaluation rubric.</p></div>
  </div>
+ <div class="rule"></div><h3>Languages</h3>
+ <p style="font-size:13pt;text-wrap:balance">Arabic, English, French, German, Hausa, Hindi, Italian, Japanese, Polish, Portuguese, Spanish, Swahili, Thai and Urdu.</p>
+ <p>For region-specific tasks, tell us which language variety you need. For example, a Spanish speech project may require speakers from Mexico, Spain or both. We confirm availability for each locale before production.</p>
  <div class="foot"><span>Peskaya Limited · Company profile</span><span>03</span></div>
 </section>
 <section class="page">
- <div class="eyebrow">03 / Services</div><h2 class="h2">Data work across speech, vision and language.</h2><p class="lead">We match the team and workflow to the task specification, locale and volume.</p>
- <div class="grid" style="margin-top:8mm"><div class="card"><div class="eyebrow">01 · Speech</div><h3>Audio data</h3><p>Transcription, segmentation, time alignment, speaker labeling and phonetic transcription, including IPA-level work where specified.</p></div><div class="card"><div class="eyebrow">02 · Vision</div><h3>Image and video</h3><p>Object and product image collection to a defined capture brief, image annotation, video annotation and segmentation.</p></div><div class="card"><div class="eyebrow">03 · Text & model review</div><h3>Language data</h3><p>Preference ranking, prompt and response authoring, rubric-based grading, relevance review and content moderation.</p></div><div class="card"><div class="eyebrow">04 · Multilingual</div><h3>Locale-aware teams</h3><p>Language coverage includes English variants, Spanish, French, German, Swahili, Hausa, Japanese, Thai and Hindi. Staffing is confirmed against each project brief.</p></div></div>
- <div class="rule"></div><h3>Founder delivery experience</h3><p>Before Peskaya Limited was incorporated, the founder delivered approximately 20,000 audio hours across ten-plus locales, including transcription, segmentation and phonetic work. The founder’s prior programs included coordinating teams of up to 500 contributors; Peskaya’s current coordination capacity is up to 600 freelancers, subject to project scope and staffing plan.</p>
- <div class="note"><b>Confidentiality:</b> Client identities are withheld where engagements were delivered through providers under confidentiality terms.</div>
+ <div class="eyebrow">03 / Workforce & delivery</div><h2 class="h2">How we check each batch.</h2>
+ <p class="lead">We agree on quality criteria and turnaround times with you before production. Those criteria guide each review, from the first sample to the final handoff.</p>
+ <div style="margin-top:10mm">
+ <div class="stage"><b class="violet">01</b><b>Define the task</b><p>We agree on the required fields, file format, volume and examples of acceptable work.</p></div>
+ <div class="stage"><b class="violet">02</b><b>Select the team</b><p>We screen contributors for the language, regional knowledge and technical skills the task requires.</p></div>
+ <div class="stage"><b class="violet">03</b><b>Review samples</b><p>Contributors work through sample items. Reviewers compare results and clarify any instructions that lead to different interpretations.</p></div>
+ <div class="stage"><b class="violet">04</b><b>Check batches</b><p>Reviewers check submissions against the agreed criteria and return errors to contributors for correction.</p></div>
+ <div class="stage"><b class="violet">05</b><b>Deliver the work</b><p>We check corrections and prepare the reviewed batch in the agreed delivery format.</p></div>
+ </div>
+ <div class="example"><div class="eyebrow">Example / Speech annotation</div><h3>When two speakers overlap</h3><p>A sample recording can reveal whether reviewers expect separate speaker tracks or an overlap label. Resolving that question early gives every contributor the same rule to follow.</p></div>
  <div class="foot"><span>Peskaya Limited · Company profile</span><span>04</span></div>
 </section>
 <section class="page">
- <div class="eyebrow">03 / Workforce & delivery</div><h2 class="h2">A managed workforce, scaled to the brief.</h2><p class="lead">Our in-house team provides continuity. Project contributors are recruited and organized around each engagement’s language, skills and output requirements.</p>
- <div class="grid" style="margin-top:7mm"><div class="card"><h3>Core in-house team</h3><p>Operational support for project coordination, contributor support and delivery oversight.</p></div><div class="card"><h3>Freelancer coordination</h3><p>Project teams are staffed to match each engagement’s language, volume and timeline.</p></div></div>
- <div class="process"><div class="step"><b>01 · Scope</b><span>Task, locale, volume, timeline and acceptance criteria</span></div><div class="step"><b>02 · Recruit</b><span>Source and screen contributors for project fit</span></div><div class="step"><b>03 · Manage</b><span>Onboard, brief, allocate and support the team</span></div><div class="step"><b>04 · Review</b><span>Check batches to specification before handoff</span></div></div>
- <div class="grid" style="margin-top:8mm"><div><h3>Quality approach</h3><ul class="list"><li>Guidelines and rubrics are reviewed before production.</li><li>Calibration samples align contributors to the task.</li><li>Batches are reviewed against the client specification.</li><li>Work that misses requirements is returned for correction before delivery.</li></ul><p class="small">Acceptance and turnaround figures are agreed for each project; no unsupported performance percentages are stated here.</p></div><div><img class="office-art" src="../brand/svg/illustrative-boardroom.svg" alt="Illustrative boardroom"></div></div>
+ <div class="eyebrow">04 / Trust & operations</div><h2 class="h2">Clear responsibilities. Practical safeguards.</h2><p class="lead">We align project handling with the client’s written requirements and agreed contract before work begins.</p>
+ <div class="grid" style="margin-top:7mm"><div class="card"><h3>Contracts & confidentiality</h3><p>We can sign NDAs, data processing agreements and master service agreements. Contributors sign confidentiality and intellectual-property assignment agreements.</p></div><div class="card"><h3>Data handling</h3><p>Project access is restricted to assigned personnel. We follow documented consent and data-subject requirements applicable to the work, with deletion or return handled as agreed.</p></div><div class="card"><h3>Delivery ownership</h3><p>Peskaya manages contributor recruitment, coordination and payment. The client works with a single supplier contact for the scoped engagement.</p></div><div class="card"><h3>Staffing and timelines</h3><p>We confirm locale availability, staffing, volume, timeline and security requirements during scoping. If the brief cannot be staffed as specified, we raise it before production.</p></div></div>
+ <div class="rule"></div><h3>Company details</h3><div class="grid"><div><p><b>Legal name</b><br>Peskaya Limited</p><p><b>Company registration</b><br>PVT-XYULQD3Y</p><p><b>KRA PIN</b><br>P052404427W</p></div><div><p><b>Incorporated</b><br>12 February 2025</p><p><b>Contact address</b><br>Silver Apt., High Point, Juja, Kiambu County;<br>P.O. Box 8560-00100 G.P.O. Nairobi</p></div></div>
  <div class="foot"><span>Peskaya Limited · Company profile</span><span>05</span></div>
 </section>
-<section class="page">
- <div class="eyebrow">04 / Trust & operations</div><h2 class="h2">Clear responsibilities. Practical safeguards.</h2><p class="lead">We align project handling with the client’s written requirements and agreed contract before work begins.</p>
- <div class="grid" style="margin-top:7mm"><div class="card"><h3>Contracts & confidentiality</h3><p>We can sign NDAs, data processing agreements and master service agreements. Contributors sign confidentiality and intellectual-property assignment agreements.</p></div><div class="card"><h3>Data handling</h3><p>Project access is restricted to assigned personnel. We follow documented consent and data-subject requirements applicable to the work, with deletion or return handled as agreed.</p></div><div class="card"><h3>Delivery ownership</h3><p>Peskaya manages contributor recruitment, coordination and payment. The client works with a single supplier contact for the scoped engagement.</p></div><div class="card"><h3>Scope-first commitments</h3><p>We confirm locale availability, staffing, volume, timeline and security requirements during scoping. If the brief cannot be staffed as specified, we raise it before production.</p></div></div>
- <div class="rule"></div><h3>Company details</h3><div class="grid"><div><p><b>Legal name</b><br>Peskaya Limited</p><p><b>Company registration</b><br>PVT-XYULQD3Y</p><p><b>KRA PIN</b><br>P052404427W</p></div><div><p><b>Incorporated</b><br>12 February 2025</p><p><b>Registered office</b><br>Peponi Rd, Nairobi; P.O. Box 8560-00100 G.P.O. Nairobi</p></div></div>
- <div class="foot"><span>Peskaya Limited · Company profile</span><span>06</span></div>
-</section>
 <section class="page dark">
- <div class="eyebrow">05 / Contact</div><h2 class="h2" style="font-size:34pt;margin-top:20mm">Let’s scope the work.</h2><p class="lead">Share the task, languages, expected volume, delivery format and target date. We’ll review the brief and confirm a practical staffing and delivery plan.</p>
- <div class="rule" style="background:#484252"></div>
- <div class="grid"><div><div class="eyebrow">Contact</div><p class="contact" style="color:white">support@peskaya.com<br>+254700487751</p><p style="color:#d1cbd9">Nairobi<br><a style="color:#c2a7ff" href="https://www.peskaya.com">www.peskaya.com</a></p></div><div></div></div>
- <div style="position:absolute;bottom:34mm;left:20mm;right:20mm"><div class="brand"><img src="../brand/png/peskaya-logo-300.png" alt="">Peskaya</div><p class="small" style="color:#c1bbc9">People-powered data for AI.</p><p class="legal" style="color:#aaa3b2">Freelancer capacity and schedules are confirmed per project.</p></div>
- <div class="foot"><span>Peskaya Limited · Nairobi</span><span>07</span></div>
+ <div class="eyebrow">05 / Contact</div>
+ <h2 class="h2" style="font-size:34pt;margin-top:22mm">Tell us about your project.</h2>
+ <p class="lead">Send us your brief or a sample task. We’ll review the requirements and confirm the team, timing and delivery plan we can offer.</p>
+ <div class="rule"></div>
+ <div class="eyebrow">What to include</div>
+ <div class="grid"><p><b>Task and languages</b><br>Describe the work, the target locales and any specialist skills you need.</p>
+ <p><b>Volume and delivery</b><br>Include the number of items or hours, the output format and your target date.</p></div>
+ <div class="rule"></div>
+ <div class="grid"><div><div class="eyebrow">Contact</div><p><a href="mailto:support@peskaya.com">support@peskaya.com</a><br><a href="tel:+254700487751">+254 700 487 751</a><br><a href="https://www.peskaya.com/">www.peskaya.com</a></p></div>
+ <div><div class="eyebrow">Contact address</div><p>Peskaya Limited<br>Silver Apt., High Point, Juja, Kiambu County;<br>P.O. Box 8560-00100 G.P.O. Nairobi</p></div></div>
+ <div style="position:absolute;bottom:31mm;left:20mm"><div class="brand"><img src="../brand/png/peskaya-logo-300.png" alt="">Peskaya</div><p>People-powered data for AI.</p></div>
+ <div class="foot"><span>Peskaya Limited · Kenya</span><span>06</span></div>
 </section>
 </body></html>
