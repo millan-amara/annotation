@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
-import { COMPANY } from "../../data/company";
+import { authMessage } from "../../lib/authMessage";
 import { useAuth } from "../../lib/portal";
 import { AuthShell } from "../../components/portal/PortalLayout";
 import { Field, Input, Notice, PasswordInput, Spinner } from "../../components/portal/Controls";
@@ -10,7 +10,7 @@ import { Button } from "../../components/ui/Button";
 
 const TITLES = {
   signin: "Welcome back",
-  signup: "Create an account",
+  signup: "Create your contributor account",
   forgot: "Reset your password",
 };
 
@@ -26,185 +26,134 @@ function EmailSent({ kind, email, onBack }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState({ tone: "success", text: "" });
 
+  const [remaining, setRemaining] = useState(60);
+  useEffect(() => {
+    if (!remaining) return;
+    const timer = setTimeout(() => setRemaining(remaining - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
+
   const resend = async () => {
+    if (busy || remaining) return;
     setBusy(true);
-    const { error } =
-      kind === "signup"
-        ? await supabase.auth.resend({
-            type: "signup",
-            email,
-            options: { emailRedirectTo: signupRedirect() },
-          })
+    setStatus({ tone: "success", text: "" });
+    try {
+      const { error } = kind === "signup"
+        ? await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: signupRedirect() } })
         : await supabase.auth.resetPasswordForEmail(email, { redirectTo: resetRedirect() });
-    setBusy(false);
-    setStatus(
-      error
-        ? { tone: "error", text: error.message }
-        : { tone: "success", text: "Sent again." }
-    );
+      if (error) throw error;
+      setRemaining(60);
+      setStatus({ tone: "success", text: "Email requested. Use the most recent link." });
+    } catch (error) {
+      setStatus({ tone: "error", text: authMessage(error) });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <AuthShell title="Check your email">
-      <div className="space-y-4">
-        <MailCheck size={32} className="text-accent-600" aria-hidden="true" />
-        <p className="text-sm text-ink-700 leading-relaxed">
-          {kind === "signup" ? (
-            <>We've sent a confirmation link to <strong className="text-ink-950">{email}</strong>. Open it to finish creating your account.</>
-          ) : (
-            <>If <strong className="text-ink-950">{email}</strong> has an account, we've sent it a link to choose a new password.</>
-          )}
-        </p>
-        <p className="text-sm text-ink-500 leading-relaxed">
-          It can take a few minutes to arrive. If you can't find it, check your spam
-          or promotions folder.
+      <div className="space-y-5">
+        <div className="flex items-start gap-3 rounded-xl bg-accent-50 p-4">
+          <MailCheck size={22} className="shrink-0 text-accent-700" aria-hidden="true" />
+          <p role="status" className="min-w-0 text-sm leading-relaxed text-ink-800">
+            {kind === "signup" ? (
+              <>Open the link we sent to <strong>{email}</strong> to confirm your email and complete your contributor profile.</>
+            ) : (
+              <>If <strong>{email}</strong> has an account, we’ve sent a link to choose a new password.</>
+            )}
+          </p>
+        </div>
+        <p className="text-sm leading-relaxed text-ink-600">
+          Allow a few minutes for delivery. If the email hasn’t arrived, check your spam or promotions folder.
         </p>
         <Notice tone={status.tone}>{status.text}</Notice>
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-          <Button variant="secondary" onClick={resend} loading={busy}>
-            Resend email
-          </Button>
-          <Button variant="secondary" onClick={onBack}>
-            {kind === "signup" ? "Use a different email" : "Back to sign in"}
-          </Button>
+        <Button className="w-full" onClick={resend} disabled={remaining > 0} loading={busy}>
+          {remaining ? `Resend email in ${remaining}s` : "Resend email"}
+        </Button>
+        <div className="text-center text-sm">
+          <button className="font-semibold text-accent-700 hover:underline" onClick={onBack}>Use a different email</button>
         </div>
       </div>
     </AuthShell>
   );
 }
 
-export default function PortalLogin({ initialMode = "signin" }) {
+export default function PortalLogin({ mode = "signin" }) {
   const { user, loading } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
-  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  // An expired or already-used email link lands here with the reason in the hash.
-  const [error, setError] = useState(() =>
-    /error_code=/.test(location.hash)
-      ? "That link has expired or was already used. Sign in, or request a new link below."
-      : ""
-  );
-  const [sent, setSent] = useState(null); // "signup" | "reset" once an email is out
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState(() => /error_code=/.test(location.hash)
+    ? "This link has expired or was already used. Sign in or request a new link."
+    : "");
+  const signup = mode === "signup";
+  const forgot = mode === "forgot";
+  const signin = mode === "signin";
 
   if (loading) return <Spinner />;
   if (user) return <Navigate to={location.state?.from || "/user/dashboard"} replace />;
+  if (sent) return <EmailSent kind={mode} email={email} onBack={() => setSent(false)} />;
 
-  if (sent) {
-    return (
-      <EmailSent
-        kind={sent}
-        email={email}
-        onBack={() => {
-          setSent(null);
-          setMode(sent === "signup" ? "signup" : "signin");
-        }}
-      />
-    );
-  }
-
-  const switchTo = (next) => {
-    setMode(next);
-    setError("");
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const password = new FormData(event.currentTarget).get("password");
     setBusy(true);
     setError("");
-
-    let result;
-    if (mode === "signin") {
-      result = await supabase.auth.signInWithPassword({ email, password });
-      if (!result.error) navigate(location.state?.from || "/user/dashboard", { replace: true });
-    } else if (mode === "signup") {
-      result = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: signupRedirect() },
-      });
-      // With email confirmation on, there is no session until the link is clicked.
-      if (!result.error && !result.data.session) setSent("signup");
-    } else {
-      result = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: resetRedirect(),
-      });
-      if (!result.error) setSent("reset");
+    try {
+      let result;
+      if (signin) {
+        result = await supabase.auth.signInWithPassword({ email, password });
+      } else if (signup) {
+        result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: signupRedirect() } });
+      } else {
+        result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: resetRedirect() });
+      }
+      if (result.error) throw result.error;
+      if (forgot || (signup && !result.data.session)) setSent(true);
+    } catch (error) {
+      setError(authMessage(error));
+    } finally {
+      setBusy(false);
     }
-
-    if (result.error) setError(result.error.message);
-    setBusy(false);
   };
 
   return (
     <AuthShell title={TITLES[mode]}>
-      {mode === "signin" && <p className="mb-5 text-sm text-ink-600">Sign in to your {COMPANY.name} contributor account.</p>}
-      {mode === "forgot" && <p className="mb-5 text-sm text-ink-600">Enter your account email to receive a password reset link.</p>}
-      {mode === "signup" && (
-        <p className="mb-5 text-sm text-ink-600 leading-relaxed">
-          Join {COMPANY.name} as a contributor to take part in our data projects.
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Field label="Email">
-          <Input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
+      <p className="mb-6 text-[15px] leading-relaxed text-ink-600">
+        {signin && "Sign in to your contributor account."}
+        {signup && "Confirm your email, complete your profile and discover projects that match your skills."}
+        {forgot && "Enter your account email and we’ll send you a link to choose a new password."}
+      </p>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field label="Email address">
+          <Input type="email" name="email" autoComplete="email" required readOnly={busy}
+            value={email} onChange={(event) => setEmail(event.target.value)} />
         </Field>
-
-        {mode !== "forgot" && (
-          <Field label="Password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
-            <PasswordInput
-              required
-              minLength={mode === "signup" ? 8 : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            />
-          </Field>
+        {!forgot && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              <label htmlFor="password" className="text-[15px] font-medium">Password</label>
+              {signin && <Link className="text-sm" state={location.state} to="/user/forgot-password">Forgot password?</Link>}
+            </div>
+            <PasswordInput id="password" name="password" required minLength={signup ? 8 : undefined}
+              autoComplete={signup ? "new-password" : "current-password"}
+              aria-describedby={signup ? "password-help" : undefined} />
+            {signup && <p id="password-help" className="text-[13px] text-ink-500">Use at least 8 characters.</p>}
+          </div>
         )}
-
         <Notice tone="error">{error}</Notice>
-
         <Button type="submit" loading={busy} className="w-full">
-          {mode === "signin" && "Sign in"}
-          {mode === "signup" && "Create account"}
-          {mode === "forgot" && "Send reset link"}
+          {signin ? "Sign in" : signup ? "Create account" : "Send reset link"}
         </Button>
       </form>
-
-      <div className="mt-6 space-y-2 text-sm text-ink-600">
-        {mode === "signin" && (
-          <>
-            <p>
-              New here?{" "}
-              <button onClick={() => switchTo("signup")} className="font-medium text-accent-700 hover:underline">
-                Create an account
-              </button>
-            </p>
-            <p>
-              <button onClick={() => switchTo("forgot")} className="text-ink-500 hover:underline">
-                Forgot your password?
-              </button>
-            </p>
-          </>
-        )}
-        {mode !== "signin" && (
-          <p>
-            Already have an account?{" "}
-            <button onClick={() => switchTo("signin")} className="font-medium text-accent-700 hover:underline">
-              Sign in
-            </button>
-          </p>
-        )}
-      </div>
+      <p className="mt-6 border-t border-ink-100 pt-5 text-center text-sm text-ink-600">
+        {signin ? "New to Peskaya? " : signup ? "Already have an account? " : ""}
+        <Link state={location.state} to={signin ? "/user/signup" : "/user/login"}>
+          {signin ? "Create an account" : forgot ? "Back to sign in" : "Sign in"}
+        </Link>
+      </p>
     </AuthShell>
   );
 }

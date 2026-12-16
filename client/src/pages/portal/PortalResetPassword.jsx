@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { authMessage } from "../../lib/authMessage";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/portal";
 import { AuthShell } from "../../components/portal/PortalLayout";
@@ -23,7 +24,7 @@ export default function PortalResetPassword() {
     return (
       <AuthShell title="Reset your password">
         <Notice tone="error">This reset link has expired or was already used.</Notice>
-        <Link to="/user/login" className="mt-4 inline-block text-sm font-medium text-accent-700 hover:underline">
+        <Link to="/user/forgot-password" className="mt-4 inline-block text-sm font-medium text-accent-700 hover:underline">
           Request a new one
         </Link>
       </AuthShell>
@@ -33,10 +34,16 @@ export default function PortalResetPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (updateError) setError(updateError.message);
-    else navigate("/user/dashboard", { replace: true });
+    setError("");
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      navigate("/user/dashboard", { replace: true });
+    } catch (error) {
+      setError(authMessage(error));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

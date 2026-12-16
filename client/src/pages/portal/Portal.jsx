@@ -68,8 +68,9 @@ export default function Portal() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="login" element={<PortalLogin />} />
-        <Route path="signup" element={<PortalLogin initialMode="signup" />} />
+        <Route path="login" element={<PortalLogin key="signin" />} />
+        <Route path="signup" element={<PortalLogin key="signup" mode="signup" />} />
+        <Route path="forgot-password" element={<PortalLogin key="forgot" mode="forgot" />} />
         <Route path="reset-password" element={<PortalResetPassword />} />
         <Route
           path="onboarding"
