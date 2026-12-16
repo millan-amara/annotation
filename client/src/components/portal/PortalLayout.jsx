@@ -123,6 +123,52 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
   );
 }
 
+/**
+ * Focused shell for onboarding: no portal navigation, a step count and
+ * progress bar, one step's content, and its actions pinned to the bottom of
+ * the screen. `footer` holds the actions.
+ */
+export function OnboardingShell({ step, total, title, intro, footer, onSignOut, children }) {
+  usePortalTitle(title);
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto flex min-h-screen max-w-xl flex-col px-5 sm:px-6">
+        <header className="pt-5">
+          <div className="flex h-11 items-center justify-between">
+            <Brand />
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-ink-500">Step {step} of {total}</span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label="Sign out"
+                className="flex h-11 w-8 items-center justify-center text-ink-400 hover:text-ink-700"
+              >
+                <LogOut size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={`h-1 rounded-full ${i < step ? "bg-accent-600" : "bg-ink-100"}`} />
+            ))}
+          </div>
+        </header>
+
+        <main className="flex-1 pb-8 pt-9 sm:pt-12">
+          <h1 className="font-display text-[34px] font-semibold leading-[1.08] text-ink-950">{title}</h1>
+          {intro && <p className="mt-2 text-base leading-relaxed text-ink-600">{intro}</p>}
+          <div className="mt-7">{children}</div>
+        </main>
+
+        <footer className="sticky bottom-0 -mx-5 border-t border-ink-100 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:-mx-6 sm:px-6">
+          {footer}
+        </footer>
+      </div>
+    </div>
+  );
+}
+
 /** Centred card for the signed-out pages: sign in, sign up, password reset. */
 export function AuthShell({ title, children }) {
   usePortalTitle(title);

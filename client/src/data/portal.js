@@ -13,6 +13,9 @@ import { COMPANY } from "./company";
  */
 
 /**
+ * Each item's `title` is a short heading shown above it; only `text` is the
+ * wording agreed to and stored.
+ *
  * Account-level consent, asked once at sign-up. It covers holding someone's
  * contact details, nothing project-specific: each project asks for its own
  * consent when someone applies.
@@ -50,11 +53,13 @@ export const ROSTER_CONSENT = {
   items: [
     {
       key: "roster",
+      title: "Your profile",
       required: true,
       text: `${COMPANY.name} may hold the details in my profile, including my languages, skills and availability, to match me to projects and contact me about them.`,
     },
     {
       key: "new_projects",
+      title: "Project alerts",
       required: false,
       text: `${COMPANY.name} may email or message me when a project matches my profile.`,
     },
@@ -107,26 +112,31 @@ export const CONTRIBUTOR_AGREEMENT = {
   items: [
     {
       key: "contractor",
+      title: "Independent contractor",
       required: true,
       text: `I am joining ${COMPANY.legalName} as an independent contractor, and I am responsible for any tax due on my earnings where I live.`,
     },
     {
       key: "confidentiality",
+      title: "Confidentiality",
       required: true,
       text: "I will keep project briefs, guidelines, data, tools and client identities confidential, including after a project ends.",
     },
     {
       key: "ip_assignment",
+      title: "Your work",
       required: true,
       text: `I assign ${COMPANY.legalName} all rights in the work I produce for its projects, so that it can be delivered to its clients.`,
     },
     {
       key: "honest_work",
+      title: "Honest work",
       required: true,
       text: "I will do the work myself on my own account, and the information in my profile, including where I live and the languages I speak, is true.",
     },
     {
       key: "data_handling",
+      title: "Project data",
       required: true,
       text: "I will keep project material only on devices I control, delete it when the project no longer needs it, and report anything lost or shared by mistake.",
     },

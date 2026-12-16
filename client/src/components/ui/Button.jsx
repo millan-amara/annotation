@@ -16,6 +16,7 @@ const sizes = {
 const variants = {
   primary: 'bg-accent-600 text-white hover:bg-accent-700',
   secondary: 'border border-ink-300 text-ink-800 bg-white hover:bg-ink-50',
+  ink: 'bg-ink-950 text-white hover:bg-ink-800',
   onDark: 'bg-white text-ink-950 hover:bg-ink-100',
   ghostOnDark: 'border border-white/25 text-white hover:bg-white/10',
 };

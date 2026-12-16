@@ -94,6 +94,87 @@ export function Checkbox({ checked, onChange, children, required, plain = false 
   );
 }
 
+/**
+ * Multi-select as tappable chips, over a list of { id, label, short? },
+ * stored as an array of ids. Lighter than a grid of checkbox cards.
+ */
+export function Chips({ legend, options, selected, onChange }) {
+  const toggle = (id) =>
+    onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  return (
+    <fieldset>
+      <legend className="mb-2.5 text-[15px] font-semibold text-ink-900">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              title={o.short ? o.label : undefined}
+              onClick={() => toggle(o.id)}
+              className={`h-11 rounded-full border px-4 text-[15px] font-medium transition-colors ${
+                on
+                  ? "border-ink-900 bg-ink-900 text-white"
+                  : "border-ink-300 bg-white text-ink-800 hover:border-ink-500"
+              }`}
+            >
+              {o.short || o.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Single choice as a segmented control, over a list of { id, label, short? }. */
+export function Segmented({ label, options, value, onChange }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-lg bg-ink-100 p-1">
+      {options.map((o) => {
+        const on = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            title={o.short ? o.label : undefined}
+            onClick={() => onChange(o.id)}
+            className={`h-11 min-w-0 flex-1 rounded-md px-2 text-[15px] font-medium transition-colors ${
+              on ? "bg-white text-ink-950 shadow-sm" : "text-ink-600 hover:text-ink-900"
+            }`}
+          >
+            {o.short || o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** On/off switch with its label on the left. */
+export function Switch({ checked, onChange, children }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-2">
+      <span className="text-[15px] leading-snug text-ink-900">{children}</span>
+      <span className="relative inline-flex shrink-0">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span className="h-7 w-12 rounded-full bg-ink-300 transition-colors peer-checked:bg-accent-600 peer-focus-visible:ring-2 peer-focus-visible:ring-accent-300 peer-focus-visible:ring-offset-2" />
+        <span className="absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+      </span>
+    </label>
+  );
+}
+
 const noticeTones = {
   error: "bg-signal-error-soft text-signal-error border-signal-error/20",
   success: "bg-signal-success-soft text-signal-success border-signal-success/20",

@@ -31,44 +31,45 @@ export const LANGUAGES = [
  * localisation work asks for native speakers of a specific regional variety.
  */
 export const LEVELS = [
-  { id: 'native', label: 'Native' },
-  { id: 'fluent', label: 'Fluent (near-native)' },
-  { id: 'working', label: 'Working knowledge' },
+  { id: 'native', label: 'Native', short: 'Native' },
+  { id: 'fluent', label: 'Fluent (near-native)', short: 'Fluent' },
+  { id: 'working', label: 'Working knowledge', short: 'Working' },
 ];
 
 export const levelLabel = (id) => LEVELS.find((l) => l.id === id)?.label || id;
 
+/** `short` is the chip text in onboarding; `label` is used everywhere else. */
 export const SKILLS = [
-  { id: 'audio_recording', label: 'Voice and speech recording' },
-  { id: 'transcription', label: 'Audio transcription' },
-  { id: 'translation', label: 'Translation' },
-  { id: 'subtitling', label: 'Subtitling and captioning' },
-  { id: 'linguistics', label: 'Linguistic or phonetic work (e.g. IPA)' },
-  { id: 'text_annotation', label: 'Text annotation and labelling' },
-  { id: 'image_annotation', label: 'Image and video annotation' },
-  { id: 'ai_evaluation', label: 'Rating and evaluating AI responses' },
-  { id: 'prompt_writing', label: 'Writing prompts and responses' },
-  { id: 'search_relevance', label: 'Search and relevance rating' },
-  { id: 'content_moderation', label: 'Content moderation' },
-  { id: 'media_collection', label: 'Photo and video collection' },
-  { id: 'quality_review', label: 'Quality review or team lead' },
+  { id: 'audio_recording', label: 'Voice and speech recording', short: 'Voice recording' },
+  { id: 'transcription', label: 'Audio transcription', short: 'Transcription' },
+  { id: 'translation', label: 'Translation', short: 'Translation' },
+  { id: 'subtitling', label: 'Subtitling and captioning', short: 'Subtitling' },
+  { id: 'linguistics', label: 'Linguistic or phonetic work (e.g. IPA)', short: 'Linguistics / IPA' },
+  { id: 'text_annotation', label: 'Text annotation and labelling', short: 'Text labelling' },
+  { id: 'image_annotation', label: 'Image and video annotation', short: 'Image and video labelling' },
+  { id: 'ai_evaluation', label: 'Rating and evaluating AI responses', short: 'Rating AI answers' },
+  { id: 'prompt_writing', label: 'Writing prompts and responses', short: 'Writing prompts' },
+  { id: 'search_relevance', label: 'Search and relevance rating', short: 'Search rating' },
+  { id: 'content_moderation', label: 'Content moderation', short: 'Moderation' },
+  { id: 'media_collection', label: 'Photo and video collection', short: 'Photo and video collection' },
+  { id: 'quality_review', label: 'Quality review or team lead', short: 'QA or team lead' },
 ];
 
 export const EQUIPMENT = [
-  { id: 'computer', label: 'Laptop or desktop computer' },
-  { id: 'iphone', label: 'iPhone' },
-  { id: 'android', label: 'Android phone' },
-  { id: 'headset', label: 'Headset or external microphone' },
-  { id: 'quiet_room', label: 'A quiet room for recording' },
-  { id: 'broadband', label: 'Stable home internet (not only mobile data)' },
-  { id: 'camera', label: 'A camera other than a phone' },
+  { id: 'computer', label: 'Laptop or desktop computer', short: 'Laptop or PC' },
+  { id: 'iphone', label: 'iPhone', short: 'iPhone' },
+  { id: 'android', label: 'Android phone', short: 'Android phone' },
+  { id: 'headset', label: 'Headset or external microphone', short: 'Headset or mic' },
+  { id: 'quiet_room', label: 'A quiet room for recording', short: 'Quiet room' },
+  { id: 'broadband', label: 'Stable home internet (not only mobile data)', short: 'Home broadband' },
+  { id: 'camera', label: 'A camera other than a phone', short: 'Separate camera' },
 ];
 
 export const AVAILABILITY = [
-  { id: 'under_10', label: 'Under 10 hours a week' },
-  { id: '10_20', label: '10 to 20 hours a week' },
-  { id: '20_30', label: '20 to 30 hours a week' },
-  { id: '30_plus', label: 'More than 30 hours a week' },
+  { id: 'under_10', label: 'Under 10 hours a week', short: 'Under 10' },
+  { id: '10_20', label: '10 to 20 hours a week', short: '10–20' },
+  { id: '20_30', label: '20 to 30 hours a week', short: '20–30' },
+  { id: '30_plus', label: 'More than 30 hours a week', short: '30+' },
 ];
 
 const labelFrom = (list) => (id) => list.find((x) => x.id === id)?.label || id;
