@@ -8,6 +8,13 @@ import { NextPaymentStat, Statement } from "../../components/portal/Money";
 import { Notice, Panel, Spinner, Stat } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
 
+/** 1st, 2nd, 3rd, 15th... */
+function ordinal(n) {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
+  return `${n}${suffix}`;
+}
+
 function PayoutPanel() {
   const { user, profile, payout, refresh } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -16,9 +23,8 @@ function PayoutPanel() {
     return (
       <Panel title="Payment details">
         {!payout && (
-          <p className="mb-5 text-sm text-ink-600 leading-relaxed">
-            Tell us where to send your earnings. You can add these any time
-            before your first payment, and change them later.
+          <p className="mb-5 text-[15px] text-ink-600">
+            Where should we send your earnings? You can change this any time.
           </p>
         )}
         <PayoutForm
@@ -42,8 +48,8 @@ function PayoutPanel() {
       title="Payment details"
       action={<Button variant="secondary" onClick={() => setEditing(true)}>Change</Button>}
     >
-      <p className="text-sm text-ink-800">{describePayout(payout)}</p>
-      <p className="mt-2 text-xs text-ink-500">Last updated {formatDate(payout.updated_at)}</p>
+      <p className="text-[15px] text-ink-900">{describePayout(payout)}</p>
+      <p className="mt-1.5 text-[13px] text-ink-500">Updated {formatDate(payout.updated_at)}</p>
     </Panel>
   );
 }
@@ -60,10 +66,26 @@ export default function PortalPayments() {
         <Stat label="Paid" value={formatAmounts(totals.paid)} hint="all time" />
       </div>
       <Panel title="How you're paid">
-        <div className="space-y-2 text-sm text-ink-700 leading-relaxed">
-          <p>{PAYMENT_TERMS.summary}</p>
-          <p>{PAYMENT_TERMS.conversion}</p>
-        </div>
+        <dl className="space-y-2.5 text-[15px]">
+          <div>
+            <dt className="text-[13px] text-ink-500">When</dt>
+            <dd className="text-ink-900">Monthly, by the {ordinal(PAYMENT_TERMS.payDay)}, for work accepted the month before</dd>
+          </div>
+          <div>
+            <dt className="text-[13px] text-ink-500">How</dt>
+            <dd className="text-ink-900">{PAYMENT_TERMS.methods}</dd>
+          </div>
+          <div>
+            <dt className="text-[13px] text-ink-500">Fees</dt>
+            <dd className="text-ink-900">We pay the cost of sending</dd>
+          </div>
+        </dl>
+        <details className="group mt-3">
+          <summary className="inline-flex h-11 cursor-pointer list-none items-center text-[15px] font-medium text-accent-700 hover:underline [&::-webkit-details-marker]:hidden">
+            Currency, rates and minimums
+          </summary>
+          <p className="mt-1 text-sm leading-relaxed text-ink-700">{PAYMENT_TERMS.conversion}</p>
+        </details>
       </Panel>
     </>
   );

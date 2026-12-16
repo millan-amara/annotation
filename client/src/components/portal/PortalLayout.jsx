@@ -43,12 +43,12 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-      isActive ? "bg-ink-950 text-white" : "text-ink-700 hover:bg-ink-100"
+      isActive ? "bg-ink-100 text-ink-950" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900"
     }`;
 
   return (
     <div className="min-h-screen bg-ink-50">
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-60 flex-col justify-between border-r border-ink-200 bg-white">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 w-60 flex-col justify-between border-r border-ink-100 bg-white">
         <div>
           <div className="px-5 py-5">
             <Brand />
@@ -88,8 +88,8 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
       </header>
 
       <main className="md:pl-60 pb-24 md:pb-10">
-        <div className={`mx-auto px-4 py-6 sm:px-6 md:py-10 ${wide || aside ? "max-w-6xl" : "max-w-3xl"}`}>
-          <h1 className="mb-6 font-display text-2xl font-semibold text-ink-950">{title}</h1>
+        <div className={`mx-auto px-4 py-7 sm:px-6 md:py-12 ${wide || aside ? "max-w-6xl" : "max-w-3xl"}`}>
+          <h1 className="mb-6 font-display text-[30px] font-semibold leading-[1.1] tracking-tight text-ink-950 md:mb-8 md:text-[38px]">{title}</h1>
           {aside ? (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
               <div className="space-y-6">{children}</div>
@@ -177,8 +177,8 @@ export function AuthShell({ title, children }) {
       <div className="mb-8">
         <Brand />
       </div>
-      <div className="w-full max-w-md rounded-lg border border-ink-200 bg-white p-6 sm:p-8">
-        <h1 className="mb-6 font-display text-xl font-semibold text-ink-950">{title}</h1>
+      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-[0_1px_2px_rgba(16,14,13,0.06)] ring-1 ring-ink-950/5 sm:p-8">
+        <h1 className="mb-6 font-display text-[28px] font-semibold leading-tight tracking-tight text-ink-950">{title}</h1>
         {children}
       </div>
       <Link to="/" className="mt-6 text-sm text-ink-500 hover:text-ink-800">

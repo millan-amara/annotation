@@ -155,7 +155,7 @@ export function formatDate(value) {
   });
 }
 
-/** Checkbox answers for a ConsentForm; canSubmit once every required item is ticked. */
+/** Checkbox answers for a ConsentChecklist; canSubmit once every required item is ticked. */
 export function useConsentAnswers(definition) {
   const [answers, setAnswers] = useState({});
   const canSubmit = definition.items

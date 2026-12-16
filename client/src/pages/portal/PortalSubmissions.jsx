@@ -74,11 +74,11 @@ function SubmissionForm({ projects, onSaved }) {
         />
       </Field>
 
-      <Field label="Link to the work" hint="The shared folder or files for this batch, if the project uses one." optional>
+      <Field label="Link to the files" optional>
         <Input type="url" placeholder="https://..." value={values.files_url} onChange={set("files_url")} />
       </Field>
 
-      <Field label="Notes" hint="Anything the reviewer should know about this batch." optional>
+      <Field label="Note for the reviewer" optional>
         <Textarea value={values.notes} onChange={set("notes")} />
       </Field>
 
@@ -185,14 +185,13 @@ export default function PortalSubmissions() {
         {loggable.length > 0 ? (
           <SubmissionForm projects={loggable} onSaved={reload} />
         ) : approved.length > 0 ? (
-          <p className="text-sm text-ink-700">
-            On your current projects we record the work for you from the project platform.
-            Reviews and earnings appear below.
+          <p className="text-[15px] text-ink-700">
+            We record your work from the project platform. Reviews and earnings appear below.
           </p>
         ) : (
-          <p className="text-sm text-ink-700">
-            You can log work once you've been accepted on a project. See open projects on
-            your <Link to="/user/dashboard" className="text-accent-700 hover:underline">home page</Link>.
+          <p className="text-[15px] text-ink-700">
+            You can log work once you're accepted on a project.{" "}
+            <Link to="/user/dashboard" className="font-medium text-accent-700 hover:underline">See open projects</Link>
           </p>
         )}
       </Panel>
@@ -202,7 +201,7 @@ export default function PortalSubmissions() {
         {!loaded ? (
           <Spinner />
         ) : submissions.length === 0 ? (
-          <p className="text-sm text-ink-500">Nothing logged yet.</p>
+          <p className="text-[15px] text-ink-500">Nothing logged yet.</p>
         ) : (
           <ul className="divide-y divide-ink-100">
             {submissions.map((s) => (

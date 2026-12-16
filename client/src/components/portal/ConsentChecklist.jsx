@@ -34,10 +34,15 @@ export default function ConsentChecklist({ definition, answers, onChange }) {
             >
               {on && <Check size={15} strokeWidth={3.5} className="text-white" />}
             </span>
-            <span>
-              {item.title && <span className="block text-[15px] font-semibold text-ink-950">{item.title}</span>}
-              <span className="mt-0.5 block text-sm leading-relaxed text-ink-600">{item.text}</span>
-            </span>
+            {item.title ? (
+              <span>
+                <span className="block text-[15px] font-semibold text-ink-950">{item.title}</span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-ink-600">{item.text}</span>
+              </span>
+            ) : (
+              // Project terms have no short titles: the wording is the whole line.
+              <span className="text-[15px] leading-relaxed text-ink-900">{item.text}</span>
+            )}
           </label>
         );
       })}
@@ -61,9 +66,11 @@ export function ConsentNotice({ summary, definitions }) {
         <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="mt-2 space-y-6 rounded-lg bg-ink-50 p-4 sm:p-5">
-        {definitions.map((definition) => (
-          <section key={definition.form} className="space-y-3">
-            <h2 className="font-display text-base font-semibold text-ink-950">{definition.noticeTitle}</h2>
+        {definitions.map((definition, i) => (
+          <section key={definition.form || i} className="space-y-3">
+            {definition.noticeTitle && (
+              <h2 className="font-display text-base font-semibold text-ink-950">{definition.noticeTitle}</h2>
+            )}
             {definition.notice.map((section) => (
               <div key={section.heading}>
                 <h3 className="text-sm font-semibold text-ink-900">{section.heading}</h3>

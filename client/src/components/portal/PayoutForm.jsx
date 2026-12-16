@@ -3,7 +3,7 @@ import { Smartphone, Landmark, Wallet, Mail } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { COUNTRIES } from "../../data/countries";
 import { PAYMENT_TERMS } from "../../data/portal";
-import { Checkbox, Field, Input, Notice, RequiredNote } from "./Controls";
+import { Checkbox, Field, Input, Notice } from "./Controls";
 import { Button } from "../ui/Button";
 
 /**
@@ -14,10 +14,10 @@ import { Button } from "../ui/Button";
  * hidden: availability changes and the contributor knows their own account.
  */
 const METHODS = [
-  { id: "payoneer", label: "Payoneer", icon: Wallet, hint: "Works in most countries. Withdraw to your local bank." },
-  { id: "bank", label: "Bank transfer", icon: Landmark, hint: `To a bank account in your name, in any country. Outside Kenya, sent once your balance reaches US$${PAYMENT_TERMS.bankTransferMinimum}.` },
-  { id: "paypal", label: "PayPal", icon: Mail, hint: "Where PayPal can receive payments. Not available in some countries, including Pakistan." },
-  { id: "mpesa", label: "M-Pesa", icon: Smartphone, hint: "Paid straight to your phone, in KES.", kenyaOnly: true },
+  { id: "payoneer", label: "Payoneer", icon: Wallet, hint: "Most countries" },
+  { id: "bank", label: "Bank transfer", icon: Landmark, hint: `Any country · outside Kenya, from US$${PAYMENT_TERMS.bankTransferMinimum}` },
+  { id: "paypal", label: "PayPal", icon: Mail, hint: "Not in some countries, e.g. Pakistan" },
+  { id: "mpesa", label: "M-Pesa", icon: Smartphone, hint: "To your phone, in KES", kenyaOnly: true },
 ];
 
 const FIELDS = [
@@ -79,13 +79,13 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-ink-800">How would you like to be paid?</legend>
+        <legend className="mb-2.5 text-[15px] font-medium text-ink-900">How should we pay you?</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {methods.map((m) => (
             <label
               key={m.id}
-              className={`flex cursor-pointer gap-3 rounded-md border p-3 ${
-                method === m.id ? "border-accent-600 bg-accent-50" : "border-ink-200 bg-white hover:border-ink-300"
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-300 ${
+                method === m.id ? "border-accent-600 bg-accent-50 ring-1 ring-accent-600" : "border-ink-200 bg-white hover:border-ink-400"
               }`}
             >
               <input
@@ -98,15 +98,13 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
               />
               <m.icon size={20} className={method === m.id ? "text-accent-700" : "text-ink-500"} aria-hidden="true" />
               <span>
-                <span className="block text-sm font-medium text-ink-900">{m.label}</span>
-                <span className="block text-xs text-ink-500">{m.hint}</span>
+                <span className="block text-[15px] font-medium text-ink-900">{m.label}</span>
+                <span className="block text-[13px] text-ink-500">{m.hint}</span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-
-      <RequiredNote />
 
       {method === "mpesa" && (
         <div className="space-y-4">
@@ -114,14 +112,11 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
             My M-Pesa number is my phone number, {phone}
           </Checkbox>
           {!sameAsPhone && (
-            <Field label="M-Pesa number" hint="Include your country code.">
-              <Input required type="tel" value={values.mpesa_number} onChange={set("mpesa_number")} />
+            <Field label="M-Pesa number">
+              <Input required type="tel" value={values.mpesa_number} onChange={set("mpesa_number")} placeholder="+254 712 345 678" />
             </Field>
           )}
-          <Field
-            label="Name registered on M-Pesa"
-            hint="Exactly as M-Pesa shows it. We check it before sending, so money never goes to the wrong person."
-          >
+          <Field label="Name registered on M-Pesa" hint="Exactly as M-Pesa shows it">
             <Input required value={values.mpesa_name} onChange={set("mpesa_name")} />
           </Field>
         </div>
@@ -129,19 +124,15 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
 
       {(method === "payoneer" || method === "paypal") && (
         <div className="space-y-4">
-          <Field
-            label={`${method === "payoneer" ? "Payoneer" : "PayPal"} account email`}
-            hint="The email address you sign in to the account with."
-          >
+          <Field label={`${method === "payoneer" ? "Payoneer" : "PayPal"} sign-in email`}>
             <Input required type="email" value={values.account_email} onChange={set("account_email")} />
           </Field>
-          <Field label="Name on the account" hint="It must be yours. We check it before sending.">
+          <Field label="Name on the account" hint="Must be your own account">
             <Input required value={values.account_name} onChange={set("account_name")} />
           </Field>
           {method === "payoneer" && (
-            <p className="text-xs text-ink-500 leading-relaxed">
-              No Payoneer account yet? Opening one is free at payoneer.com. Use the same
-              name as on this profile.
+            <p className="text-[13px] text-ink-500">
+              No account yet? Opening one at payoneer.com is free.
             </p>
           )}
         </div>
@@ -160,23 +151,23 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
               <Input required value={values.bank_name} onChange={set("bank_name")} />
             </Field>
           </div>
-          <Field label="Account name" hint="The name the account is held in. It must be yours.">
+          <Field label="Account name" hint="Must be your own account">
             <Input required value={values.account_name} onChange={set("account_name")} />
           </Field>
           {!kenyanBank && (
-            <Field label="IBAN" hint="Banks in Europe, the UK, Pakistan and many other countries use one. Leave blank if yours doesn't." optional>
+            <Field label="IBAN" hint="Leave blank if your bank doesn't use one" optional>
               <Input value={values.iban} onChange={set("iban")} autoCapitalize="characters" />
             </Field>
           )}
           <Field
             label="Account number"
-            hint={kenyanBank ? undefined : "Needed if you have no IBAN."}
+            hint={kenyanBank ? undefined : "Needed if you have no IBAN"}
             optional={!kenyanBank}
           >
             <Input required={kenyanBank} value={values.account_number} onChange={set("account_number")} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="SWIFT / BIC code" hint={kenyanBank ? undefined : "Needed for international transfers."} optional={kenyanBank}>
+            <Field label="SWIFT / BIC code" optional={kenyanBank}>
               <Input required={!kenyanBank} value={values.swift_code} onChange={set("swift_code")} autoCapitalize="characters" />
             </Field>
             <Field label="Branch" optional>

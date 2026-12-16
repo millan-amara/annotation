@@ -14,54 +14,60 @@ import { NextPaymentStat } from "../../components/portal/Money";
 import { Notice, Panel, Stat, StatusPill } from "../../components/portal/Controls";
 import { ButtonLink } from "../../components/ui/Button";
 
+/**
+ * One project: what it is, where the contributor stands, and the one thing to
+ * do next as the only button. Anything else is a quiet link.
+ */
 function ProjectCard({ project, application, consents, profile }) {
   const status = application?.status;
   const termsCurrent = hasConsented(consents, project.slug, project.consent);
   const brief = `/user/projects/${project.slug}`;
+  const approved = status === "approved";
+  const canApply = (!status || status === "withdrawn") && project.open;
+
+  const primary = canApply
+    ? { to: brief, label: status ? "Apply again" : "View and apply" }
+    : approved && !termsCurrent
+      ? { to: brief, label: "Review the new terms" }
+      : approved
+        ? { to: "/user/submissions", label: project.contributorLogging ? "Log work" : "Your work" }
+        : null;
+
+  const linkClass = "inline-flex h-11 items-center gap-1 text-[15px] font-medium text-accent-700 hover:underline";
 
   return (
-    <Panel
-      title={project.title}
-      action={status ? <StatusPill status={status} /> : <span className="text-xs text-ink-500">Not applied</span>}
-    >
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-600">
-        {[project.kind, project.location].filter(Boolean).join(" · ")}
-      </p>
-      <p className="mt-2 text-sm text-ink-700 leading-relaxed line-clamp-4 whitespace-pre-line">{project.summary}</p>
-      {status && <p className="mt-3 text-sm text-ink-900">{applicationMessage(application, profile)}</p>}
-
-      {status === "approved" && !termsCurrent && (
-        <div className="mt-4">
-          <Notice>The project terms have been updated. Please review and agree to them before logging more work.</Notice>
+    <Panel>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-ink-950">{project.title}</h3>
+          {(project.kind || project.location) && (
+            <p className="mt-1 text-sm text-ink-500">{[project.kind, project.location].filter(Boolean).join(" · ")}</p>
+          )}
         </div>
-      )}
-
-      <div className="mt-5 flex flex-wrap gap-3">
-        {(!status || status === "withdrawn") && project.open && (
-          <ButtonLink to={brief}>{status ? "Apply again" : "View and apply"}</ButtonLink>
-        )}
-        {status === "approved" && (
-          <>
-            {termsCurrent ? (
-              <ButtonLink to="/user/submissions">{project.contributorLogging ? "Log work" : "Your work"}</ButtonLink>
-            ) : (
-              <ButtonLink to={brief}>Review the terms</ButtonLink>
-            )}
-            {application.drive_folder_url && (
-              <ButtonLink href={application.drive_folder_url} target="_blank" rel="noreferrer" variant="secondary">
-                Your work folder <ExternalLink size={14} aria-hidden="true" />
-              </ButtonLink>
-            )}
-          </>
-        )}
-        {status && status !== "withdrawn" && (
-          <ButtonLink to={brief} variant="secondary">Brief and specification</ButtonLink>
-        )}
+        {status && <StatusPill status={status} />}
       </div>
 
-      {status === "approved" && !application.drive_folder_url && (
-        <p className="mt-4 text-sm text-ink-500">If the project uses a shared folder or platform link, it will appear here.</p>
+      {status && status !== "withdrawn" ? (
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-800">
+          {approved && !termsCurrent
+            ? "The project terms have changed. Agree to them to keep logging work."
+            : applicationMessage(application, profile)}
+        </p>
+      ) : (
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-700 line-clamp-2 whitespace-pre-line">{project.summary}</p>
       )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+        {primary && <ButtonLink to={primary.to}>{primary.label}</ButtonLink>}
+        {((status && status !== "withdrawn") || !primary) && (
+          <Link to={brief} className={linkClass}>{primary ? "Brief" : "View project"}</Link>
+        )}
+        {approved && application.drive_folder_url && (
+          <a href={application.drive_folder_url} target="_blank" rel="noreferrer" className={linkClass}>
+            Work folder <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </Panel>
   );
 }
@@ -137,12 +143,12 @@ export default function PortalDashboard() {
       )}
 
       <section className="space-y-4">
-        <h2 className="font-display text-lg font-semibold text-ink-950">Projects</h2>
+        <h2 className="font-display text-xl font-semibold tracking-tight text-ink-950">Projects</h2>
         {shown.length === 0 ? (
           <Panel>
-            <p className="text-sm text-ink-700">
-              No project is taking applications right now. Keep your profile up to
-              date: when a project needs your languages and skills, we'll contact you.
+            <p className="text-[15px] text-ink-700">
+              No project is open right now. We'll contact you when one needs your
+              languages and skills.
             </p>
           </Panel>
         ) : (
@@ -160,7 +166,7 @@ export default function PortalDashboard() {
 
       {totals.lastFeedback && (
         <Panel title="Latest feedback" action={<Link to="/user/submissions" className="text-sm text-accent-700 hover:underline">All submissions</Link>}>
-          <p className="text-sm text-ink-700 leading-relaxed">{totals.lastFeedback}</p>
+          <p className="text-[15px] text-ink-800 leading-relaxed">{totals.lastFeedback}</p>
         </Panel>
       )}
     </PortalLayout>

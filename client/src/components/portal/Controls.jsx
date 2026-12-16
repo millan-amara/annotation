@@ -9,21 +9,22 @@ import { Eye, EyeOff } from "lucide-react";
  */
 
 const inputClass =
-  "w-full rounded-md border border-ink-300 bg-white px-3 py-2.5 text-base text-ink-900 placeholder:text-ink-400 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-200 disabled:bg-ink-50";
+  "w-full min-h-12 rounded-lg border border-ink-300 bg-white px-3.5 py-3 text-base text-ink-900 placeholder:text-ink-400 focus:border-accent-600 focus:outline-none focus:ring-3 focus:ring-accent-100 disabled:bg-ink-50";
 
 /**
- * Forms say "All fields are required unless marked optional" once at the top,
- * then mark only the exceptions: lighter than an asterisk on nearly every field.
+ * Fields are required unless marked optional, so only the exceptions carry
+ * a mark. A hint goes under a field only where people would otherwise type
+ * the wrong thing; keep it to a few words.
  */
 export function Field({ label, hint, optional = false, children }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-ink-800">
+    <label className="block space-y-2">
+      <span className="block text-[15px] font-medium text-ink-900">
         {label}
-        {optional && <span className="font-normal text-ink-500"> (optional)</span>}
+        {optional && <span className="font-normal text-ink-500"> · optional</span>}
       </span>
       {children}
-      {hint && <span className="block text-xs text-ink-500">{hint}</span>}
+      {hint && <span className="block text-[13px] text-ink-500">{hint}</span>}
     </label>
   );
 }
@@ -68,28 +69,19 @@ export function Textarea(props) {
 }
 
 /**
- * Consent-style checkbox: labelled "(required)" or "(optional)", since each
- * consent item has to say which it is. `plain` drops the label for ordinary
- * form choices.
+ * A plain checkbox row for ordinary form choices. Consent uses
+ * ConsentChecklist instead.
  */
-export function Checkbox({ checked, onChange, children, required, plain = false }) {
+export function Checkbox({ checked, onChange, children }) {
   return (
-    <label className="flex gap-3 items-start rounded-md border border-ink-200 bg-white p-3 cursor-pointer hover:border-ink-300">
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 accent-accent-600"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-accent-600"
       />
-      <span className="text-sm text-ink-800 leading-relaxed">
-        {!plain &&
-          (required ? (
-            <strong className="font-semibold">(required) </strong>
-          ) : (
-            <em className="text-ink-500">(optional) </em>
-          ))}
-        {children}
-      </span>
+      <span className="text-[15px] leading-snug text-ink-800">{children}</span>
     </label>
   );
 }
@@ -181,43 +173,41 @@ const noticeTones = {
   info: "bg-ink-50 text-ink-700 border-ink-200",
 };
 
-export function RequiredNote() {
-  return (
-    <p className="text-sm text-ink-500">All fields are required unless marked optional.</p>
-  );
-}
-
 export function Notice({ tone = "info", children }) {
   if (!children) return null;
   return (
-    <div className={`rounded-md border px-4 py-3 text-sm ${noticeTones[tone]}`}>
+    <div className={`rounded-lg border px-4 py-3 text-[15px] leading-snug ${noticeTones[tone]}`}>
       {children}
     </div>
   );
 }
 
+/**
+ * A white card on the warm page ground: no outline or header rule, so a
+ * page reads as a few calm blocks rather than boxes inside boxes.
+ */
 export function Panel({ title, action, children, className = "" }) {
   return (
-    <section className={`rounded-lg border border-ink-200 bg-white ${className}`}>
+    <section className={`rounded-xl bg-white p-5 shadow-[0_1px_2px_rgba(16,14,13,0.06)] ring-1 ring-ink-950/5 sm:p-6 ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-4 py-3 sm:px-5">
-          <h2 className="font-display text-base font-semibold text-ink-950">{title}</h2>
+        <header className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-ink-950">{title}</h2>
           {action}
         </header>
       )}
-      <div className="p-4 sm:p-5">{children}</div>
+      {children}
     </section>
   );
 }
 
 export function Stat({ label, value, hint }) {
   return (
-    <div className="rounded-lg border border-ink-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</p>
-      <p className="mt-1 font-display text-2xl font-semibold text-ink-950 tabular-nums">
+    <div className="rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(16,14,13,0.06)] ring-1 ring-ink-950/5 sm:p-5">
+      <p className="text-[13px] font-medium text-ink-500">{label}</p>
+      <p className="mt-1.5 font-display text-[28px] font-semibold leading-none tracking-tight text-ink-950 tabular-nums">
         {value}
       </p>
-      {hint && <p className="mt-0.5 text-xs text-ink-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[13px] text-ink-500">{hint}</p>}
     </div>
   );
 }
@@ -239,7 +229,7 @@ const pillTones = {
 export function StatusPill({ status }) {
   return (
     <span
-      className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-medium capitalize ${
         pillTones[status] || pillTones.pending
       }`}
     >

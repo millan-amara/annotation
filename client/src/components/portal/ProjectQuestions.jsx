@@ -12,11 +12,11 @@ export default function ProjectQuestions({ questions, answers, onChange }) {
       {questions.map((q) =>
         q.type === "multi" ? (
           <fieldset key={q.key} className="space-y-2">
-            <legend className="text-sm font-medium text-ink-800">
+            <legend className="text-[15px] font-medium text-ink-900">
               {q.label}
-              {q.optional && <span className="font-normal text-ink-500"> (optional)</span>}
+              {q.optional && <span className="font-normal text-ink-500"> · optional</span>}
             </legend>
-            {q.hint && <p className="text-xs text-ink-500">{q.hint}</p>}
+            {q.hint && <p className="text-[13px] text-ink-500">{q.hint}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               {q.options.map((option) => {
                 const chosen = answers[q.key] || [];
@@ -29,10 +29,10 @@ export default function ProjectQuestions({ questions, answers, onChange }) {
                     onClick={() =>
                       set(q.key, on ? chosen.filter((c) => c !== option) : [...chosen, option])
                     }
-                    className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                    className={`h-11 rounded-full border px-4 text-[15px] font-medium transition-colors ${
                       on
-                        ? "border-accent-600 bg-accent-50 text-accent-700"
-                        : "border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
+                        ? "border-ink-900 bg-ink-900 text-white"
+                        : "border-ink-300 bg-white text-ink-800 hover:border-ink-500"
                     }`}
                   >
                     {option}

@@ -16,7 +16,7 @@ import {
   formatDate,
 } from "../../lib/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
-import ConsentForm from "../../components/portal/ConsentForm";
+import ConsentChecklist, { ConsentNotice } from "../../components/portal/ConsentChecklist";
 import ProjectQuestions from "../../components/portal/ProjectQuestions";
 import { Notice, Panel, StatusPill } from "../../components/portal/Controls";
 import { Button, ButtonLink } from "../../components/ui/Button";
@@ -33,36 +33,37 @@ function Brief({ project }) {
   return (
     <>
       <Panel title="The brief">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-600">
-          {[project.kind, project.location].filter(Boolean).join(" · ")}
-        </p>
-        <p className="mt-2 text-sm text-ink-700 leading-relaxed whitespace-pre-line">{project.summary}</p>
-        {project.categories.length > 0 && (
-          <p className="mt-3 text-sm text-ink-700">
-            <span className="font-medium text-ink-900">{project.categoriesLabel || "Categories"}: </span>
-            {project.categories.join(", ")}
+        {(project.kind || project.location) && (
+          <p className="text-sm font-medium text-ink-500">
+            {[project.kind, project.location].filter(Boolean).join(" · ")}
           </p>
         )}
-        {project.needs.length > 0 && (
-          <p className="mt-3 text-sm text-ink-700">
-            <span className="font-medium text-ink-900">What you need: </span>
-            {project.needs.join("; ")}
-          </p>
-        )}
-        <p className="mt-3 text-sm text-ink-700">
-          <span className="font-medium text-ink-900">Payment: </span>
-          {project.payment}
-        </p>
-        <p className="mt-3 text-sm text-ink-700">
-          <span className="font-medium text-ink-900">How work is tracked: </span>
-          {project.contributorLogging
-            ? "you log your work under Submissions, and we review each entry."
-            : "we record your work from the project platform; reviews and earnings appear under Submissions."}
-        </p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-800 whitespace-pre-line">{project.summary}</p>
+        <dl className="mt-5 divide-y divide-ink-100 border-t border-ink-100">
+          {[
+            project.categories.length > 0 && [project.categoriesLabel || "Categories", project.categories.join(", ")],
+            project.needs.length > 0 && ["You need", project.needs.join("; ")],
+            ["Pay", project.payment],
+            [
+              "Tracking",
+              project.contributorLogging
+                ? "You log work under Submissions; we review each entry."
+                : "We record your work from the project platform.",
+            ],
+          ]
+            .filter(Boolean)
+            .map(([term, detail]) => (
+              <div key={term} className="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+                <dt className="text-sm font-medium text-ink-500">{term}</dt>
+                <dd className="mt-0.5 text-[15px] text-ink-900 sm:mt-0">{detail}</dd>
+              </div>
+            ))}
+        </dl>
       </Panel>
 
       {project.spec.length > 0 && (
-      <Panel title="Specification: all work is checked against this">
+      <Panel title="Specification">
+        <p className="-mt-2 mb-3 text-sm text-ink-500">All work is checked against this.</p>
         <dl className="divide-y divide-ink-100">
           {project.spec.map(([term, detail]) => (
             <div key={term} className="py-2.5 sm:grid sm:grid-cols-3 sm:gap-4">
@@ -73,6 +74,20 @@ function Brief({ project }) {
         </dl>
       </Panel>
       )}
+    </>
+  );
+}
+
+/** The project's terms: the notice folded away, then one checkbox per item. */
+function Terms({ project, consent }) {
+  return (
+    <>
+      {project.consent.notice.length > 0 && (
+        <ConsentNotice summary="Read the project terms" definitions={[project.consent]} />
+      )}
+      <div className="mt-1">
+        <ConsentChecklist definition={project.consent} answers={consent.answers} onChange={consent.set} />
+      </div>
     </>
   );
 }
@@ -113,15 +128,17 @@ function ApplyForm({ project, previous, onApplied }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <Panel title="About you and this project">
-        <ProjectQuestions questions={project.questions} answers={answers} onChange={setAnswers} />
-      </Panel>
+      {project.questions.length > 0 && (
+        <Panel title="A few questions">
+          <ProjectQuestions questions={project.questions} answers={answers} onChange={setAnswers} />
+        </Panel>
+      )}
       <Panel title="Project terms">
-        <ConsentForm definition={project.consent} answers={consent.answers} onChange={consent.set} />
+        <Terms project={project} consent={consent} />
       </Panel>
       <Notice tone="error">{error}</Notice>
       <Button type="submit" size="lg" loading={busy} disabled={!consent.canSubmit} className="w-full sm:w-auto">
-        Apply
+        Apply to this project
       </Button>
     </form>
   );
@@ -147,8 +164,9 @@ function UpdatedTerms({ project, onAgreed }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Panel title="The project terms have been updated">
-        <ConsentForm definition={project.consent} answers={consent.answers} onChange={consent.set} />
+      <Panel title="The project terms have changed">
+        <p className="mb-2 text-[15px] text-ink-700">Agree to the new terms to keep logging work.</p>
+        <Terms project={project} consent={consent} />
         <div className="mt-5 space-y-4">
           <Notice tone="error">{error}</Notice>
           <Button type="submit" loading={busy} disabled={!consent.canSubmit}>Agree to the updated terms</Button>
