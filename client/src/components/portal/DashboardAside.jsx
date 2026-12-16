@@ -39,7 +39,8 @@ export function GettingStarted({ steps }) {
                     {step.label}
                   </Link>
                 ) : (
-                  <span className={step.done ? "text-ink-500 line-through decoration-ink-300" : "text-ink-700"}>
+                  <span className={step.done ? "text-ink-500" : "text-ink-700"}>
+                    {step.done && <span className="sr-only">Completed: </span>}
                     {step.label}
                   </span>
                 )}

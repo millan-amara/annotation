@@ -1,224 +1,135 @@
-import React from 'react';
-import { ArrowRight, AudioLines, Camera, Check, FileText, Languages, Scale } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, AudioLines, Camera, Languages, Scale } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import HeroSignal from '../components/HeroSignal';
+import WorkSample from '../components/WorkSample';
 import usePageMeta from '../lib/usePageMeta';
-import { CASE_STUDIES, COMPANY, LOCALES_DELIVERED, PROVENANCE, TRACK_RECORD } from '../data/company';
-import { Container } from '../components/ui/Layout';
+import { COMPANY, PROJECT_LANGUAGES } from '../data/company';
+import { Container, Eyebrow, Section, SectionHeading } from '../components/ui/Layout';
 import { ButtonLink } from '../components/ui/Button';
 
-/**
- * Partner homepage. Written for someone at a data company who has never heard
- * of Peskaya: what we do, who we are as a legal entity, how an engagement
- * runs, and what the record behind it is. Plain statements, each one
- * evidenceable (see data/company.js); no slogans and no headline capacity
- * figures.
- */
-
 const services = [
-  { icon: AudioLines, title: 'Speech data', tasks: 'Scripted and conversational recording · transcription · segmentation and time alignment · phonetic (IPA) transcription' },
-  { icon: Languages, title: 'Text and translation', tasks: 'Translation and translation review · text annotation · prompt and response writing' },
-  { icon: Scale, title: 'Model evaluation', tasks: 'Preference ranking · rubric-based rating · search relevance · content moderation' },
-  { icon: Camera, title: 'Image and video', tasks: 'Object and product image collection · image annotation · video annotation' },
+  ['speech', AudioLines, 'Speech data', 'Turn audio into time-aligned transcripts with speaker labels, segments and phonetic detail.'],
+  ['text', Languages, 'Text and translation', 'Translate and review text for a specific audience, classify content or write prompts and responses.'],
+  ['evaluation', Scale, 'Model evaluation', 'Compare model responses, grade search results and review content against your rubric.'],
+  ['vision', Camera, 'Image and video', 'Collect product images to a brief, label objects and mark the start and end of events in video.'],
 ];
 
-const engagement = [
-  ['Scope', 'Locale, volume, specification and timeline, under NDA. If we cannot staff it, we say so here.'],
-  ['Pilot', 'A paid pilot batch shows the quality before you commit volume.'],
-  ['Recruit and train', 'Contributors of the required variety are contracted directly by us and trained on your guidelines.'],
-  ['Deliver and review', 'Each batch is checked against your specification before handoff. Misses are reworked on our side.'],
+const stages = [
+  ['Define the brief', 'Tell us the task, languages, volume and deadline. We confirm staffing, price and a delivery schedule.'],
+  ['Prepare the team', 'We contract contributors directly and train them on your examples and acceptance criteria.'],
+  ['Review a paid pilot', 'Check a small batch for accuracy, coverage and file format. Agree on changes before committing to volume.'],
+  ['Deliver in batches', 'We review each batch, correct issues and deliver in your agreed format. We handle contributor payments.'],
 ];
-
-const facts = [
-  ['Registered company', `${COMPANY.legalName}, ${COMPANY.country} · ${COMPANY.registrationNumber}`],
-  ['Contracting', 'We sign your MSA, NDA and data processing agreement'],
-  ['Invoicing', 'USD or EUR, by international bank transfer'],
-  ['Contributors', 'Contracted directly, under confidentiality and IP assignment'],
-];
-
-const summaries = {
-  Speech: 'Transcription, segmentation and phonetic work across multiple locales.',
-  Vision: 'Object and product imagery collected to a defined framing and metadata brief.',
-  'Text & safety': 'Preference ranking, response authoring and content review.',
-};
-
-const icons = { Speech: AudioLines, Vision: Camera, 'Text & safety': FileText };
 
 export default function Home() {
-  const [experience, audio] = TRACK_RECORD;
   usePageMeta({
-    title: 'Managed Contributor Teams for AI Data | Peskaya',
-    description:
-      'Peskaya Limited recruits, contracts and manages contributor teams for AI training data: speech, translation, annotation and model evaluation, in the locales each project needs.',
+    title: 'Managed AI Data Collection and Annotation | Peskaya',
+    description: 'Peskaya recruits and manages local teams for multilingual transcription, translation, image annotation and model evaluation. Start with a paid pilot.',
     path: '/',
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white text-ink-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org', '@type': 'SiteNavigationElement',
         name: ['What we do', 'Company', 'For contributors', 'Contact'],
-        url: ['https://www.peskaya.com/capabilities', 'https://www.peskaya.com/company', 'https://www.peskaya.com/jobs', 'https://www.peskaya.com/contact'],
+        url: ['/capabilities', '/company', '/jobs', '/contact'].map(path => COMPANY.siteUrl + path),
       }) }} />
       <Navbar />
-
       <main>
-        <section className="ai-hero">
-          <Container width="wide" className="ai-hero__inner">
-            <div className="ai-hero__copy">
-              <div className="ai-eyebrow"><span /> AI TRAINING DATA <i /></div>
-              <h1>Managed contributor teams for AI data.</h1>
-              <p>
-                Peskaya recruits, contracts, trains and pays the people who produce speech,
-                language, image and model-evaluation data, in the locales each project needs.
-                You work with one registered supplier; we run the workforce and review every
-                batch before it reaches you.
+        <section className="market-hero">
+          <Container className="market-split">
+            <div>
+              <Eyebrow>AI training and evaluation data</Eyebrow>
+              <h1>Managed AI data collection and annotation.</h1>
+              <p className="market-lede">
+                We recruit and train local teams to transcribe speech, translate text, label images and evaluate AI responses.
+                Start with a paid pilot to see how the work meets your standards.
               </p>
-              <div className="ai-hero__actions">
-                <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={17} /></ButtonLink>
-                <ButtonLink to="/company" variant="secondary" size="lg">Company and compliance</ButtonLink>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={18} /></ButtonLink>
+                <ButtonLink to="/capabilities" size="lg" variant="secondary">Explore capabilities</ButtonLink>
               </div>
             </div>
-            <div className="ai-hero__visual"><HeroSignal /></div>
+            <WorkSample />
           </Container>
         </section>
 
-        <section className="story-facts" aria-label="Company facts">
-          <Container width="wide">
-            <dl className="story-facts__grid">
-              {facts.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Container>
-        </section>
-
-        <section className="story-services" id="services">
-          <Container width="wide">
-            <div className="story-section-title">
-              <div className="story-heading__main">
-                <div className="ai-kicker">WHAT WE DO</div>
-                <h2>Data collection,<br />annotation and<br />evaluation.</h2>
-              </div>
-              <p>Delivered to your specification and schema, by contributors we recruit for the project.</p>
-            </div>
-            <div className="story-service-list">
-              {services.map(({ icon: Icon, ...service }, index) => (
-                <article className="story-service" key={service.title}>
-                  <span className="story-service__number">0{index + 1}</span>
-                  <Icon className="story-service__icon" size={22} strokeWidth={1.6} />
-                  <h3>{service.title}</h3>
-                  <p>{service.tasks}</p>
-                  <ArrowRight className="story-service__arrow" size={19} />
-                </article>
-              ))}
-            </div>
-            <ButtonLink to="/capabilities" variant="secondary">Services in detail <ArrowRight size={16} /></ButtonLink>
-          </Container>
-        </section>
-
-        <section className="story-process" id="delivery">
-          <Container width="wide">
-            <div className="story-process__intro">
-              <div className="story-heading__main">
-                <div className="ai-kicker">HOW AN ENGAGEMENT RUNS</div>
-                <h2>From brief<br />to reviewed batch.</h2>
-              </div>
-              <p>The same four steps for every project, whatever its size.</p>
-            </div>
-            <div className="story-process__steps">
-              {engagement.map(([title, detail], index) => (
-                <div className="story-process__step" key={title}>
-                  <span>0{index + 1}</span>
-                  <strong>{title}</strong>
-                  <p>{detail}</p>
-                </div>
+        <Section id="services" size="compact" className="border-t border-ink-200">
+          <Container>
+            <Eyebrow>What we do</Eyebrow>
+            <h2 className="market-heading mb-9">What your team receives</h2>
+            <div className="border-t border-ink-200">
+              {services.map(([id, Icon, title, body], i) => (
+                <Link key={id} to={'/capabilities#' + id} className="service-row group">
+                  <span className="hidden font-mono text-sm text-ink-500 sm:block">0{i + 1}</span>
+                  <Icon size={24} className="text-accent-600" aria-hidden="true" />
+                  <h3 className="text-xl font-semibold group-hover:text-accent-700 md:text-2xl">{title}</h3>
+                  <p className="leading-relaxed text-ink-600">{body}</p>
+                  <ArrowUpRight className="text-accent-600 transition-transform group-hover:translate-x-1" size={21} />
+                </Link>
               ))}
             </div>
           </Container>
-        </section>
+        </Section>
 
-        <section className="story-languages" id="languages">
-          <Container width="wide">
-            <div className="story-languages__head">
-              <div className="story-heading__main">
-                <div className="ai-kicker">LANGUAGES</div>
-                <h2>Recruited by locale,<br />not just by language.</h2>
-              </div>
+        <Section tone="dark" id="languages">
+          <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-24">
+            <div>
+              <Eyebrow tone="dark">Language and location</Eyebrow>
+              <h2 className="market-heading text-white">Which Spanish does your project need?</h2>
+              <p className="market-lede text-ink-300">A brief for Madrid may call for different vocabulary and pronunciation than one for Bogotá. We recruit native speakers who live in the country you specify and check the regional variety before work begins.</p>
+              <ButtonLink to="/contact" variant="ghostOnDark" className="mt-7">Check availability <ArrowRight size={17}/></ButtonLink>
             </div>
-            <div className="story-languages__content story-languages__content--text">
-              <p className="story-languages__lead">
-                Speech and language work is staffed with native speakers of the exact variety
-                the project needs (Spanish from Spain, not just Spanish) who live in that
-                country. We confirm availability and volume for each locale at scoping,
-                before you commit.
-              </p>
-              <div className="story-languages__detail">
-                <span>PREVIOUSLY DELIVERED IN</span>
-                <p>{LOCALES_DELIVERED.join('  ·  ')}</p>
-                <small>From the founder’s delivery record. Other locales are confirmed project by project.</small>
-              </div>
+            <div>
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent-200">Languages</h3>
+              <ul className="grid grid-cols-2 gap-x-5 sm:grid-cols-3">
+                {PROJECT_LANGUAGES.map(language => <li key={language} className="border-t border-white/20 py-4 font-display text-lg text-white">{language}</li>)}
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-ink-300">Need another language? Share the region and volume with us. We confirm availability and timing for each project.</p>
             </div>
           </Container>
-        </section>
+        </Section>
 
-        <section className="story-proof" id="track-record">
-          <Container width="wide">
-            <div className="story-proof__label">THE RECORD BEHIND IT</div>
-            <div className="story-proof__main">
-              <div className="story-proof__lead"><strong>{audio.value.replace(' hours', '')}</strong><span>audio hours delivered</span></div>
-              <div className="story-proof__side story-proof__side--single">
-                <div><strong>{experience.value}</strong><span>year the founder began AI data work</span></div>
-              </div>
-            </div>
-            <p>{PROVENANCE}</p>
+        <Section id="delivery">
+          <Container>
+            <SectionHeading eyebrow="How we work" title="From a paid pilot to regular delivery" />
+            <ol className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+              {stages.map(([title, body], i) => <li key={title} className="border-t border-ink-300 pt-5">
+                <span className="font-mono text-sm text-accent-700">0{i + 1}</span>
+                <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+                <p className="mt-3 leading-relaxed text-ink-600">{body}</p>
+              </li>)}
+            </ol>
+            <Link className="market-link mt-8" to="/capabilities#quality">See how we review data <ArrowRight size={17}/></Link>
           </Container>
-        </section>
+        </Section>
 
-        <section className="story-work" id="work">
-          <Container width="wide">
-            <div className="story-work__heading">
-              <div className="story-heading__main">
-                <div className="ai-kicker">SELECTED EXPERIENCE</div>
-                <h2>Past programmes.</h2>
-              </div>
-              <p>Client names are withheld under NDA. Scope, volume and duration can be discussed under NDA on request.</p>
-            </div>
-            <div className="story-work__list">
-              {CASE_STUDIES.map((study, index) => {
-                const Icon = icons[study.discipline] || FileText;
-                return <article className="story-work__item" key={study.title}>
-                  <span className="story-work__index">0{index + 1}</span>
-                  <Icon size={20} strokeWidth={1.6} />
-                  <h3>{study.title}</h3>
-                  <p>{summaries[study.discipline] || study.summary}</p>
-                </article>;
-              })}
+        <Section tone="muted" size="compact">
+          <Container className="grid items-start gap-7 md:grid-cols-2 md:gap-20">
+            <SectionHeading eyebrow="Supplier information" title="One partner for your project" />
+            <div>
+              <p className="text-lg leading-relaxed text-ink-700">{COMPANY.legalName} is registered in Kenya. We contract and pay contributors directly, sign confidentiality agreements and invoice in USD or EUR.</p>
+              <Link className="market-link mt-5" to="/company#entity">Registration and supplier documents <ArrowRight size={17}/></Link>
             </div>
           </Container>
-        </section>
+        </Section>
 
-        <section className="story-contact" id="contact">
-          <Container width="wide">
-            <div className="story-contact__main">
-              <div className="ai-kicker">WORKING WITH US</div>
-              <h2>Send a brief, or your<br />supplier questionnaire.</h2>
-              <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={17} /></ButtonLink>
+        <Section tone="dark" size="compact" id="contact">
+          <Container className="grid gap-10 md:grid-cols-[3fr_2fr]">
+            <div>
+              <h2 className="market-heading text-white">What data do you need?</h2>
+              <p className="mt-4 text-ink-300">Share the task, languages, volume and target date.</p>
+              <ButtonLink className="mt-6" to="/contact" variant="onDark">Discuss a project <ArrowRight size={17}/></ButtonLink>
             </div>
-            <div className="story-contact__aside">
-              <Check size={18} />
-              <div>
-                <strong>Looking for project work?</strong>
-                <p>Create a contributor profile with your languages and skills, and we’ll contact you when a project matches.</p>
-                <ButtonLink to="/jobs" variant="ghostOnDark">Work with Peskaya <ArrowRight size={15} /></ButtonLink>
-              </div>
+            <div className="border-t border-white/20 pt-7 md:border-t-0 md:border-l md:pt-0 md:pl-12">
+              <h3 className="text-xl font-semibold text-white">Looking for paid project work?</h3>
+              <p className="mt-3 leading-relaxed text-ink-300">Explore available projects and choose whether to receive invitations that match your skills.</p>
+              <ButtonLink className="mt-6" to="/jobs" variant="ghostOnDark">Work with Peskaya <ArrowRight size={17}/></ButtonLink>
             </div>
           </Container>
-        </section>
+        </Section>
       </main>
       <Footer />
     </div>

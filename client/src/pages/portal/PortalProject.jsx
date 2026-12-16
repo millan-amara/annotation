@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import {
@@ -16,7 +16,8 @@ import {
   formatDate,
 } from "../../lib/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
-import ConsentChecklist, { ConsentNotice } from "../../components/portal/ConsentChecklist";
+import { Brief, Terms } from "../../components/portal/ProjectBrief";
+import { recruiting } from "../../lib/projects";
 import ProjectQuestions from "../../components/portal/ProjectQuestions";
 import { Notice, Panel, StatusPill } from "../../components/portal/Controls";
 import { Button, ButtonLink } from "../../components/ui/Button";
@@ -29,69 +30,6 @@ export default function PortalProject() {
   return <ProjectPage project={project} />;
 }
 
-function Brief({ project }) {
-  return (
-    <>
-      <Panel title="The brief">
-        {(project.kind || project.location) && (
-          <p className="text-sm font-medium text-ink-500">
-            {[project.kind, project.location].filter(Boolean).join(" · ")}
-          </p>
-        )}
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-800 whitespace-pre-line">{project.summary}</p>
-        <dl className="mt-5 divide-y divide-ink-100 border-t border-ink-100">
-          {[
-            project.categories.length > 0 && [project.categoriesLabel || "Categories", project.categories.join(", ")],
-            project.needs.length > 0 && ["You need", project.needs.join("; ")],
-            ["Pay", project.payment],
-            [
-              "Tracking",
-              project.contributorLogging
-                ? "You log work under Submissions; we review each entry."
-                : "We record your work from the project platform.",
-            ],
-          ]
-            .filter(Boolean)
-            .map(([term, detail]) => (
-              <div key={term} className="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
-                <dt className="text-sm font-medium text-ink-500">{term}</dt>
-                <dd className="mt-0.5 text-[15px] text-ink-900 sm:mt-0">{detail}</dd>
-              </div>
-            ))}
-        </dl>
-      </Panel>
-
-      {project.spec.length > 0 && (
-      <Panel title="Specification">
-        <p className="-mt-2 mb-3 text-sm text-ink-500">All work is checked against this.</p>
-        <dl className="divide-y divide-ink-100">
-          {project.spec.map(([term, detail]) => (
-            <div key={term} className="py-2.5 sm:grid sm:grid-cols-3 sm:gap-4">
-              <dt className="text-sm font-medium text-ink-900">{term}</dt>
-              <dd className="mt-0.5 text-sm text-ink-700 sm:col-span-2 sm:mt-0">{detail}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
-      )}
-    </>
-  );
-}
-
-/** The project's terms: the notice folded away, then one checkbox per item. */
-function Terms({ project, consent }) {
-  return (
-    <>
-      {project.consent.notice.length > 0 && (
-        <ConsentNotice summary="Read the project terms" definitions={[project.consent]} />
-      )}
-      <div className="mt-1">
-        <ConsentChecklist definition={project.consent} answers={consent.answers} onChange={consent.set} />
-      </div>
-    </>
-  );
-}
-
 /** Questions and terms in one form; applying records both. */
 function ApplyForm({ project, previous, onApplied }) {
   const { user } = useAuth();
@@ -102,6 +40,10 @@ function ApplyForm({ project, previous, onApplied }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!recruiting(project)) {
+      setError("Applications have now closed.");
+      return;
+    }
     const missing = missingAnswer(project, answers);
     if (missing) {
       setError(missing);
@@ -238,10 +180,11 @@ function ProjectPage({ project }) {
   const { applications, consents, refresh } = useAuth();
   const application = applicationFor(applications, project.slug);
   const termsCurrent = hasConsented(consents, project.slug, project.consent);
-  const canApply = project.open && (!application || application.status === "withdrawn");
+  const canApply = recruiting(project) && (!application || application.status === "withdrawn");
 
   return (
-    <PortalLayout title={project.title}>
+    <PortalLayout title={project.title} intro={[project.kind, project.location].filter(Boolean).join(" / ")}>
+      <Link className="inline-block text-sm font-medium text-accent-700 hover:underline" to="/user/projects">&larr; All projects</Link>
       {project.status === "draft" && (
         <Notice>Draft: only admins can see this project. Open it from Admin, Projects.</Notice>
       )}
@@ -257,7 +200,7 @@ function ProjectPage({ project }) {
 
       {canApply && <ApplyForm project={project} previous={application} onApplied={refresh} />}
 
-      {!project.open && !application && (
+      {!recruiting(project) && (!application || application.status === "withdrawn") && (
         <Notice>This project isn't taking applications at the moment.</Notice>
       )}
     </PortalLayout>

@@ -1,138 +1,113 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Home, Upload, Wallet, User, Shield, LogOut } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { LayoutDashboard, FolderOpen, Files, Wallet, User, Shield, LogOut, CircleHelp, ChevronDown } from "lucide-react";
 import { useAuth, usePortalTitle } from "../../lib/portal";
 import { COMPANY } from "../../data/company";
+import "./portal.css";
 
 const NAV = [
-  { to: "/user/dashboard", label: "Home", icon: Home },
-  { to: "/user/submissions", label: "Submissions", icon: Upload },
-  { to: "/user/payments", label: "Payments", icon: Wallet },
-  { to: "/user/profile", label: "Profile", icon: User },
+  ["dashboard", "Overview", LayoutDashboard],
+  ["projects", "Projects", FolderOpen],
+  ["submissions", "Submissions", Files],
+  ["payments", "Payments", Wallet],
+  ["profile", "Profile", User],
 ];
-
-const ADMIN_NAV = { to: "/user/admin", label: "Admin", icon: Shield };
 
 function Brand() {
   return (
-    <Link to="/user/dashboard" className="flex items-center gap-2">
-      <img src="/logo.svg" alt="" className="h-6 w-6" />
-      <span className="font-display text-base font-semibold text-ink-950 tracking-tight">
-        {COMPANY.name}
-      </span>
-      <span className="text-xs text-ink-500">contributors</span>
+    <Link to="/user/dashboard" className="flex items-center gap-2 text-xl font-bold tracking-tight text-ink-950">
+      <img src="/logo.svg" alt="" className="size-7" />
+      {COMPANY.name}
     </Link>
   );
 }
 
-/**
- * Shell for every signed-in portal page. A sidebar from `md` up; below that a
- * slim header and a bottom tab bar, since contributors are mostly on phones.
- * `aside` adds a right-hand column on large screens, stacked below on phones
- * (or above, with `asideFirst`, when it holds the page's headline figures).
- */
-export default function PortalLayout({ title, children, wide = false, aside = null, asideFirst = false }) {
+export default function PortalLayout({ title, children, wide = false, aside = null, intro, summary }) {
   usePortalTitle(title);
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
-  const items = profile?.is_admin ? [...NAV, ADMIN_NAV] : NAV;
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/user/login", { replace: true });
-  };
-
-  const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-      isActive ? "bg-ink-100 text-ink-950" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900"
-    }`;
+  const { pathname } = useLocation();
+  const accountMenu = useRef(null);
+  useEffect(() => {
+    const menu = accountMenu.current;
+    menu.open = false;
+    const dismiss = event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [pathname]);
+  const section = NAV.find(([path]) => pathname.startsWith("/user/" + path))?.[1] || "Admin";
+  const name = profile.full_name || profile.email;
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+  const admin = profile.is_admin && (
+    <NavLink className="portal-link" to="/user/admin"><Shield size={18} />Admin</NavLink>
+  );
+  const links = NAV.map(([path, label, Icon]) => (
+    <NavLink key={path} className="portal-link" to={"/user/" + path}>
+      <Icon size={19} strokeWidth={1.8} aria-hidden="true" />{label}
+    </NavLink>
+  ));
 
   return (
-    <div className="min-h-screen bg-ink-50">
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-60 flex-col justify-between border-r border-ink-100 bg-white">
-        <div>
-          <div className="px-5 py-5">
-            <Brand />
-          </div>
-          <nav className="space-y-1 px-3">
-            {items.map((item) => (
-              <NavLink key={item.to} to={item.to} className={linkClass}>
-                <item.icon size={18} aria-hidden="true" />
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-        <div className="border-t border-ink-100 p-4">
-          <p className="truncate px-1 text-sm font-medium text-ink-900">
-            {profile?.full_name || profile?.email}
-          </p>
-          <button
-            onClick={handleSignOut}
-            className="mt-2 flex items-center gap-2 px-1 text-sm text-ink-500 hover:text-signal-error"
-          >
-            <LogOut size={16} aria-hidden="true" />
-            Sign out
-          </button>
-        </div>
+    <div className="portal min-h-screen bg-ink-50 md:pl-56">
+      <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-ink-200 bg-white md:flex">
+        <div className="flex h-16 items-center px-6"><Brand /></div>
+        <p className="px-6 pt-7 pb-3 text-xs font-semibold tracking-wider text-ink-500 uppercase">Contributor</p>
+        <nav className="space-y-1 px-3">{links}{admin}</nav>
       </aside>
-
-      <header className="md:hidden sticky top-0 z-20 flex h-14 items-center justify-between border-b border-ink-200 bg-white px-4">
-        <Brand />
-        <button
-          onClick={handleSignOut}
-          className="flex items-center gap-1.5 text-sm text-ink-500"
-          aria-label="Sign out"
-        >
-          <LogOut size={18} aria-hidden="true" />
-        </button>
-      </header>
-
-      <main className="md:pl-60 pb-24 md:pb-10">
-        <div className={`mx-auto px-4 py-7 sm:px-6 md:py-12 ${wide || aside ? "max-w-6xl" : "max-w-3xl"}`}>
-          <h1 className="mb-6 font-display text-[30px] font-semibold leading-[1.1] tracking-tight text-ink-950 md:mb-8 md:text-[38px]">{title}</h1>
-          {aside ? (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-              <div className="space-y-6">{children}</div>
-              <aside className={`space-y-6 lg:sticky lg:top-10 ${asideFirst ? "order-first lg:order-none" : ""}`}>
-                {aside}
-              </aside>
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ink-200 bg-white px-4 md:px-8">
+        <div className="md:hidden"><Brand /></div>
+        <span className="hidden text-sm font-medium text-ink-700 md:block">{section}</span>
+        <div className="flex items-center gap-4">
+          <a href={`mailto:${COMPANY.email}`} className="flex min-h-11 items-center gap-2 text-sm text-ink-600 hover:text-accent-700">
+            <CircleHelp size={17} /> Help
+          </a>
+          <details ref={accountMenu} className="relative" onBlur={e => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+          }} onKeyDown={e => {
+            if (e.key === "Escape") {
+              e.currentTarget.open = false;
+              e.currentTarget.querySelector("summary").focus();
+            }
+          }}>
+            <summary aria-label="Account menu" className="flex h-11 cursor-pointer list-none items-center gap-2">
+              <span className="grid size-9 place-items-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700">{initials}</span>
+              <ChevronDown size={15} />
+            </summary>
+            <div className="absolute right-0 top-full w-60 rounded-xl border border-ink-200 bg-white p-2 shadow-lg">
+              <p className="truncate px-3 py-2 text-sm font-semibold">{name}</p>
+              <Link className="portal-link" to="/user/profile"><User size={18}/>Profile</Link>
+              <div className="md:hidden">{admin}</div>
+              <button className="portal-link w-full" onClick={async () => {
+                await signOut();
+                navigate("/user/login", { replace: true });
+              }}><LogOut size={18}/>Sign out</button>
             </div>
-          ) : (
-            <div className="space-y-6">{children}</div>
-          )}
+          </details>
+        </div>
+      </header>
+      <main className={`mx-auto space-y-6 px-4 pt-6 pb-28 sm:px-6 md:px-8 md:py-9 ${wide || aside ? "max-w-6xl" : "max-w-3xl"}`}>
+        <div>
+          <h1 className="text-2xl font-semibold text-ink-950 sm:text-[30px]">{title}</h1>
+          {intro && <p className="mt-1.5 text-[15px] text-ink-600">{intro}</p>}
+        </div>
+        {summary}
+        <div className={aside ? "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]" : ""}>
+          <div className="min-w-0 space-y-5">{children}</div>
+          {aside && <aside className="min-w-0 space-y-5">{aside}</aside>}
         </div>
       </main>
-
-      <nav className="md:hidden fixed inset-x-0 bottom-0 z-20 flex border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)]">
-        {items.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                isActive ? "text-accent-700" : "text-ink-500"
-              }`
-            }
-          >
-            <item.icon size={20} aria-hidden="true" />
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      <nav className="portal-tabs fixed inset-x-0 bottom-0 z-20 flex border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">{links}</nav>
     </div>
   );
 }
 
-/**
- * Focused shell for onboarding: no portal navigation, a step count and
- * progress bar, one step's content, and its actions pinned to the bottom of
- * the screen. `footer` holds the actions.
- */
 export function OnboardingShell({ step, total, title, intro, footer, onSignOut, children }) {
   usePortalTitle(title);
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto flex min-h-screen max-w-xl flex-col px-5 sm:px-6">
+    <div className="portal min-h-screen bg-ink-50">
+      <div className="mx-auto flex min-h-screen max-w-2xl flex-col bg-white shadow-sm px-5 sm:px-6">
         <header className="pt-5">
           <div className="flex h-11 items-center justify-between">
             <Brand />
@@ -156,7 +131,7 @@ export function OnboardingShell({ step, total, title, intro, footer, onSignOut, 
         </header>
 
         <main className="flex-1 pb-8 pt-9 sm:pt-12">
-          <h1 className="font-display text-[34px] font-semibold leading-[1.08] text-ink-950">{title}</h1>
+          <h1 className="font-display text-[28px] font-semibold leading-[1.08] text-ink-950">{title}</h1>
           {intro && <p className="mt-2 text-base leading-relaxed text-ink-600">{intro}</p>}
           <div className="mt-7">{children}</div>
         </main>
@@ -173,7 +148,7 @@ export function OnboardingShell({ step, total, title, intro, footer, onSignOut, 
 export function AuthShell({ title, children }) {
   usePortalTitle(title);
   return (
-    <div className="min-h-screen bg-ink-50 flex flex-col items-center px-4 py-10 sm:py-16">
+    <div className="portal portal-auth min-h-screen bg-ink-50 flex flex-col items-center px-4 py-10 sm:py-16">
       <div className="mb-8">
         <Brand />
       </div>
@@ -184,6 +159,7 @@ export function AuthShell({ title, children }) {
       <Link to="/" className="mt-6 text-sm text-ink-500 hover:text-ink-800">
         Back to {COMPANY.name}
       </Link>
+      <a href={`mailto:${COMPANY.email}`} className="mt-4 text-sm text-accent-700">Contact contributor support</a>
     </div>
   );
 }

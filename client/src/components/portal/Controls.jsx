@@ -176,21 +176,17 @@ const noticeTones = {
 export function Notice({ tone = "info", children }) {
   if (!children) return null;
   return (
-    <div className={`rounded-lg border px-4 py-3 text-[15px] leading-snug ${noticeTones[tone]}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-[15px] leading-snug ${noticeTones[tone]}`}>
       {children}
     </div>
   );
 }
 
-/**
- * A white card on the warm page ground: no outline or header rule, so a
- * page reads as a few calm blocks rather than boxes inside boxes.
- */
 export function Panel({ title, action, children, className = "" }) {
   return (
-    <section className={`rounded-xl bg-white p-5 shadow-[0_1px_2px_rgba(16,14,13,0.06)] ring-1 ring-ink-950/5 sm:p-6 ${className}`}>
+    <section className={`portal-panel p-4 sm:p-6 ${className}`}>
       {(title || action) && (
-        <header className="mb-4 flex items-center justify-between gap-3">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold tracking-tight text-ink-950">{title}</h2>
           {action}
         </header>
@@ -200,21 +196,9 @@ export function Panel({ title, action, children, className = "" }) {
   );
 }
 
-export function Stat({ label, value, hint }) {
-  return (
-    <div className="rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(16,14,13,0.06)] ring-1 ring-ink-950/5 sm:p-5">
-      <p className="text-[13px] font-medium text-ink-500">{label}</p>
-      <p className="mt-1.5 font-display text-[28px] font-semibold leading-none tracking-tight text-ink-950 tabular-nums">
-        {value}
-      </p>
-      {hint && <p className="mt-1.5 text-[13px] text-ink-500">{hint}</p>}
-    </div>
-  );
-}
-
 const pillTones = {
-  applied: "bg-ink-100 text-ink-700",
-  pending: "bg-ink-100 text-ink-700",
+  applied: "bg-amber-50 text-amber-800",
+  pending: "bg-amber-50 text-amber-800",
   approved: "bg-signal-success-soft text-signal-success",
   accepted: "bg-signal-success-soft text-signal-success",
   partial: "bg-accent-50 text-accent-700",
@@ -229,7 +213,7 @@ const pillTones = {
 export function StatusPill({ status }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-medium capitalize ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap before:size-1.5 before:rounded-full before:bg-current rounded-full px-2.5 py-0.5 text-[13px] font-medium capitalize ${
         pillTones[status] || pillTones.pending
       }`}
     >
@@ -240,8 +224,10 @@ export function StatusPill({ status }) {
 
 export function Spinner() {
   return (
-    <div className="flex justify-center py-16" role="status" aria-label="Loading">
-      <span className="h-6 w-6 rounded-full border-2 border-ink-300 border-t-transparent animate-spin" />
+    <div role="status" aria-label="Loading" className="mx-auto w-full max-w-5xl space-y-4 py-5 motion-safe:animate-pulse">
+      <div className="h-4 w-1/3 rounded bg-slate-200" />
+      <div className="h-16 rounded-lg bg-slate-100" />
+      <div className="h-3 w-2/3 rounded bg-slate-200" />
     </div>
   );
 }

@@ -68,13 +68,13 @@ const ContactPage = () => {
     ...(COMPANY.linkedin
       ? [{ label: 'LinkedIn', value: COMPANY.linkedin.replace(/^https?:\/\/(www\.)?/, '') }]
       : []),
-    { label: 'Based in', value: `${COMPANY.city}, ${COMPANY.country}` },
+    { label: 'Address', value: COMPANY.address },
     { label: 'Working hours', value: '9:00-18:00 EAT', detail: 'Monday to Friday' },
   ];
 
   const whatHappens = [
     {
-      label: 'Within 1 business day',
+      label: 'Our goal is one business day',
       value: 'Initial response',
       detail: 'We review the task, languages, volume and target date.',
     },
@@ -96,35 +96,21 @@ const ContactPage = () => {
 
       <Navbar />
 
-      {/* Hero */}
-      <Section size="hero" tone="dark">
+      <main className="market-hero">
         <Container>
-          <div className="max-w-3xl">
-            <Eyebrow tone="dark">Contact</Eyebrow>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
-              Discuss a data project
-            </h1>
-            <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-                Share the task, languages, expected volume and target date. We’ll confirm
-                whether we can staff it and outline the next steps.
-            </p>
-          </div>
-        </Container>
-      </Section>
-
-      {/* Form + details */}
-      <Section>
-        <Container>
-          <div className="grid lg:grid-cols-12 gap-14">
+          <Eyebrow>Contact Peskaya</Eyebrow>
+          <h1>Discuss a data project</h1>
+          <p className="market-lede max-w-3xl">Tell us what you need and when. We’ll check contributor availability, suggest a pilot and explain how we’d price the work.</p>
+          <div className="mt-12 grid gap-12 lg:grid-cols-12">
             {/* Form */}
             <div className="lg:col-span-7" id="contact-form">
               <h2 className="text-2xl font-semibold text-ink-950 mb-2">Send a project brief</h2>
               <p className="text-ink-600 mb-8">
-                Include any task guidelines or delivery requirements that will help us scope the work.
+                A short outline is enough. Please leave out confidential details and sample data until an NDA is in place.
               </p>
 
               {submitStatus === 'success' && (
-                <div className="mb-8 border border-green-300 bg-green-50 rounded-md p-5 flex gap-4">
+                <div role="status" className="mb-8 border border-green-300 bg-green-50 rounded-md p-5 flex gap-4">
                   <Check className="text-green-700 shrink-0 mt-0.5" size={20} />
                   <div>
                     <div className="font-semibold text-green-900">Message sent</div>
@@ -136,7 +122,7 @@ const ContactPage = () => {
               )}
 
               {submitStatus === 'error' && (
-                <div className="mb-8 border border-red-300 bg-red-50 rounded-md p-5">
+                <div role="alert" className="mb-8 border border-red-300 bg-red-50 rounded-md p-5">
                   <div className="font-semibold text-red-900">Something went wrong</div>
                   <div className="text-red-800 text-sm mt-1">
                     Please try again, or{' '}
@@ -200,7 +186,7 @@ const ContactPage = () => {
 
                 <div className="mt-5">
                   <label htmlFor="message" className={labelClasses}>
-                    Languages, volume and timeline{' '}
+                    What should we deliver?{' '}
                     <span className="text-ink-400">*</span>
                   </label>
                   <textarea
@@ -208,7 +194,7 @@ const ContactPage = () => {
                     name="message"
                     value={message}
                     onChange={handleChange}
-                    placeholder="e.g. product image annotation, required labels, output format and target date."
+                    placeholder="For example, 500 product images with bounding boxes in JSON by 30 April. Include languages or locations if relevant."
                     rows="7"
                     required
                     className={`${fieldClasses} resize-y`}
@@ -225,8 +211,7 @@ const ContactPage = () => {
                 </Button>
 
                 <p className="mt-4 text-sm text-ink-500 leading-relaxed">
-                  Please don&apos;t send confidential information or sample data through
-                  this form. Ask us for an NDA first and we will sign one.
+                  Looking for paid work? <a className="font-medium text-accent-700 hover:underline" href="/jobs">Visit the contributor page</a>.
                 </p>
               </form>
             </div>
@@ -266,19 +251,19 @@ const ContactPage = () => {
             </div>
           </div>
         </Container>
-      </Section>
+      </main>
 
       {/* Procurement pointer */}
       <Section tone="muted" size="compact">
         <Container>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <SectionHeading
-              title="Running supplier diligence?"
+              title="Reviewing Peskaya as a supplier?"
               lede="Entity details, contracts, data protection and commercial terms are on the company page. Contact us if you need supporting supplier information."
               className="mb-0"
             />
             <div className="flex flex-wrap gap-3 shrink-0">
-              <ButtonLink to="/company" variant="secondary">
+              <ButtonLink to="/company#entity" variant="secondary">
                 Company &amp; compliance
                 <ArrowRight size={16} />
               </ButtonLink>

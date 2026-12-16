@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import WorkSample from "../components/WorkSample";
 import Navbar from '../components/Navbar';
 import { BreadcrumbJsonLd } from '../components/StructuredData';
 import Footer from '../components/Footer';
@@ -7,7 +8,7 @@ import {
   COMPLIANCE,
   COMPANY,
   ACCEPTANCE,
-  LOCALES_DELIVERED,
+  PROJECT_LANGUAGES,
 } from '../data/company';
 import { Container, Section, SectionHeading, Eyebrow } from '../components/ui/Layout';
 import { ProcessFlow, QualityGate } from '../components/ui/ProcessFlow';
@@ -35,11 +36,11 @@ const CapabilitiesPage = () => {
 
   const dataModalities = [
     {
+      id: "speech",
       icon: Mic,
       title: "Speech data",
-      description: "Recording, transcription, segmentation, alignment and phonetic transcription.",
+      description: "Prepare audio for training or evaluation with transcripts aligned to speaker turns and time codes.",
       capabilities: [
-        "Scripted and conversational speech recording",
         "Audio transcription",
         "Segmentation and time alignment",
         "Speaker segmentation",
@@ -47,9 +48,10 @@ const CapabilitiesPage = () => {
       ]
     },
     {
+      id: "text",
       icon: Languages,
       title: "Text and translation",
-      description: "Translation, text annotation and written data, by native speakers.",
+      description: "Native speakers review meaning, terminology and regional usage, and label text to your guidelines.",
       capabilities: [
         "Translation and translation review",
         "Text annotation and classification",
@@ -57,9 +59,10 @@ const CapabilitiesPage = () => {
       ]
     },
     {
+      id: "evaluation",
       icon: Scale,
       title: "Model evaluation",
-      description: "Human judgement on model output, against your rubric.",
+      description: "Reviewers compare answers for accuracy, relevance and adherence to your instructions.",
       capabilities: [
         "Preference ranking (RLHF)",
         "Rubric-based grading",
@@ -68,6 +71,7 @@ const CapabilitiesPage = () => {
       ]
     },
     {
+      id: "vision",
       icon: Image,
       title: "Image and video",
       description: "Object and product image collection, plus image and video annotation to a project specification.",
@@ -90,11 +94,11 @@ const CapabilitiesPage = () => {
       description: "We recruit, contract and brief contributors for the project.",
     },
     {
-      title: "Delivery",
-      description: "Contributors work to the agreed task guidelines and project specification.",
+      title: "Paid pilot",
+      description: "Review a small batch and agree on any adjustments before production.",
     },
     {
-      title: "Review",
+      title: "Review and delivery",
       description: "We check batches against the specification and rework anything that misses it.",
     },
   ];
@@ -125,7 +129,7 @@ const CapabilitiesPage = () => {
   const faqs = [
     {
       question: "Which languages can you staff?",
-      answer: "We recruit by locale: native speakers of the required variety who live in that country. The founder's delivery record covers English (US, UK, CA, AU, IN), Spanish, French, German, Swahili and Hausa. For any other locale we check recruitment first and confirm availability, volume and timing before agreeing to a project."
+      answer: "Send us the languages, regional varieties, volume and timeline you need. We check availability with native speakers in each location and confirm what we can staff before you commit."
     },
     {
       question: "Who employs the contributors?",
@@ -164,29 +168,21 @@ const CapabilitiesPage = () => {
 
       <Navbar />
 
-      {/* Hero Section */}
-      <Section size="hero" tone="dark">
-        <Container>
-          <div className="max-w-3xl">
-            <Eyebrow tone="dark">Capabilities</Eyebrow>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold mb-8 leading-[1.05]">
-              Data collection and annotation
-            </h1>
-            <p className="text-xl text-ink-300 mb-8 leading-relaxed max-w-2xl">
-              Task coverage, language recruitment, project workflow and quality checks.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <ButtonLink to="/contact" size="lg">
-                Discuss a project
-                <ArrowRight size={18} />
-              </ButtonLink>
-              <ButtonLink href="#workflow" variant="ghostOnDark" size="lg">
-                How we work
-              </ButtonLink>
+      <main>
+      <section className="market-hero">
+        <Container className="market-split">
+          <div>
+            <Eyebrow>Capabilities</Eyebrow>
+            <h1>See how we prepare AI data.</h1>
+            <p className="market-lede">Explore a sample transcript, translation, annotated image or model review. We adapt the labels, file format and quality checks to your brief.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink to="/contact" size="lg">Discuss a project <ArrowRight size={18} /></ButtonLink>
+              <ButtonLink href="#workflow" variant="secondary" size="lg">How we work</ButtonLink>
             </div>
           </div>
+          <WorkSample initial={2} />
         </Container>
-      </Section>
+      </section>
 
       {/* Data modalities */}
       <Section id="data-types" tone="muted">
@@ -194,15 +190,15 @@ const CapabilitiesPage = () => {
           <SectionHeading
             eyebrow="Data types"
             title="What we collect and annotate"
-            lede="Tasks are scoped against the project brief and delivery requirements."
+            lede="Choose one task or combine several in a single brief."
           />
 
           <div className="mt-12 divide-y divide-ink-300 border-t border-ink-300">
-            {dataModalities.map((modality, idx) => {
+            {dataModalities.map((modality) => {
               const Icon = modality.icon;
               return (
                 <div
-                  key={idx}
+                  id={modality.id} key={modality.id}
                   className="py-10 grid md:grid-cols-12 gap-6 md:gap-10"
                 >
                   <div className="md:col-span-5">
@@ -262,11 +258,11 @@ const CapabilitiesPage = () => {
             <div className="lg:col-span-6 lg:pt-10">
               <div className="border-t border-white/25 pt-6">
                 <div className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-200 mb-3">
-                  Previously delivered in
+                  Languages
                 </div>
-                <p className="text-white leading-relaxed">{LOCALES_DELIVERED.join(' · ')}</p>
+                <p className="text-white leading-relaxed">{PROJECT_LANGUAGES.join(' · ')}</p>
                 <p className="mt-3 text-sm text-accent-200">
-                  From the founder's delivery record. Other locales are confirmed project by project.
+                  These are examples. Ask us about other languages and regional varieties.
                 </p>
               </div>
             </div>
@@ -280,7 +276,7 @@ const CapabilitiesPage = () => {
           <SectionHeading
             eyebrow="Process"
             title="How a project runs"
-            lede="Four steps from scoping through review."
+            lede="Use the pilot to check the work against your acceptance criteria."
           />
           <div className="mt-14">
             <ProcessFlow steps={workflowSteps} />
@@ -294,7 +290,7 @@ const CapabilitiesPage = () => {
           <SectionHeading
             tone="dark"
             eyebrow="Quality"
-            title="How quality is controlled"
+            title="How we check each batch"
             lede="Training, spot checks, peer review and a final specification check."
           />
 
@@ -320,7 +316,7 @@ const CapabilitiesPage = () => {
         <Container width="narrow">
           <SectionHeading
             eyebrow="Questions"
-            title="Frequently asked"
+            title="Common questions"
             lede="The things buyers ask before scoping a project."
           />
 
@@ -390,6 +386,7 @@ const CapabilitiesPage = () => {
       </Section>
 
       {/* Footer */}
+      </main>
       <Footer />
     </div>
   );

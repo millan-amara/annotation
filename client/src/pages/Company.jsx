@@ -7,12 +7,8 @@ import usePageMeta from '../lib/usePageMeta';
 import {
   COMPANY,
   COMPLIANCE,
-  PROVENANCE,
-  TRACK_RECORD,
   DOCUMENTS_AVAILABLE,
   INFORMATION_SECURITY,
-  CASE_STUDIES,
-  LOCALES_DELIVERED,
 } from '../data/company';
 import { Container, Section, SectionHeading, Eyebrow } from '../components/ui/Layout';
 import { SpecTable } from '../components/ui/SpecTable';
@@ -25,7 +21,7 @@ import { ButtonLink } from '../components/ui/Button';
  */
 const CompanyPage = () => {
   usePageMeta({
-    title: 'Company & Compliance | Peskaya',
+    title: 'About Peskaya | Operations and Supplier Information',
     description:
       'Peskaya company registration, workforce contracts, data protection practices and commercial terms for supplier review.',
     path: '/company',
@@ -33,12 +29,11 @@ const CompanyPage = () => {
 
   const entityRows = [
     { label: 'Registered name', value: COMPANY.legalName },
-    { label: 'Company registration number', value: COMPANY.registrationNumber },
-    { label: 'Tax identification (KRA PIN)', value: COMPANY.taxId },
+    { label: 'Registration number', value: COMPANY.registrationNumber },
     { label: 'Entity type', value: 'Private limited company' },
     { label: 'Country of registration', value: COMPANY.country },
     { label: 'Incorporated', value: COMPANY.incorporated },
-    { label: 'Registered office', value: COMPANY.registeredOffice },
+    { label: 'Address', value: COMPANY.address },
     { label: 'Data protection registration', value: COMPANY.dataProtectionRegistration },
     { label: 'Contact for procurement', value: COMPANY.email },
     { label: 'Telephone', value: COMPANY.phone },
@@ -51,7 +46,7 @@ const CompanyPage = () => {
       points: [
         'Every contributor is contracted directly with Peskaya Limited under our contributor agreement: independent-contractor terms, confidentiality, assignment of rights in work product, and data-handling rules.',
         "Contributors are recruited for each project by locale and skill, and trained on the client's guidelines before they start.",
-        'We pay contributors ourselves, on our own schedule, and carry that cost between your invoice cycles.',
+        'We handle contributor payments directly, independently of your invoice cycle.',
       ],
     },
     {
@@ -78,9 +73,9 @@ const CompanyPage = () => {
       icon: Wallet,
       title: 'Commercial',
       points: [
-        'We invoice as a registered company and can receive international bank transfer in USD or EUR.',
+        'We invoice in USD or EUR and accept international bank transfers.',
         'Pricing is quoted per unit, per hour or per project, depending on what suits your procurement process.',
-        'We prefer to start with a paid pilot batch so quality is proven before volume is committed.',
+        'We recommend a paid pilot so you can assess quality before committing to a larger order.',
       ],
     },
   ];
@@ -90,54 +85,26 @@ const CompanyPage = () => {
       <BreadcrumbJsonLd trail={[{ name: 'Company & compliance', path: '/company' }]} />
       <Navbar />
 
-      {/* Hero */}
-      <Section size="hero" tone="dark">
-        <Container>
-          <div className="max-w-3xl">
-            <Eyebrow tone="dark">Company information</Eyebrow>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
-              Company &amp; compliance
-            </h1>
-            <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-              Company registration, workforce contracts, data protection practices and
-              commercial terms. For supporting documents, contact {COMPANY.email}.
+      <main>
+      <section className="market-hero">
+        <Container className="market-split">
+          <div>
+            <Eyebrow>About Peskaya</Eyebrow>
+            <h1>AI data projects managed from Nairobi.</h1>
+          </div>
+          <div>
+            <p className="text-lg leading-relaxed text-ink-700">
+              Peskaya manages data collection, annotation and model evaluation projects.
+              Our project managers in Nairobi recruit contributors in the regions your brief
+              specifies, train them on your guidelines and coordinate review and delivery.
             </p>
-          </div>
-        </Container>
-      </Section>
-
-      {/* Legal entity */}
-      <Section id="entity">
-        <Container>
-          <div className="grid lg:grid-cols-12 gap-12">
-            <div className="lg:col-span-4">
-              <SectionHeading
-                eyebrow="Entity"
-                title="Legal entity"
-                lede="A private limited company registered in Kenya. Anything not shown here is available on request."
-              />
-            </div>
-            <div className="lg:col-span-8">
-              <div className="border-t border-ink-200">
-                <SpecTable rows={entityRows} />
-              </div>
-              <div className="mt-12">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">
-                  Documents available on request
-                </h3>
-                <ul className="divide-y divide-ink-200 border-y border-ink-200">
-                  {DOCUMENTS_AVAILABLE.map((doc) => (
-                    <li key={doc.name} className="py-3 grid sm:grid-cols-3 gap-1 sm:gap-6">
-                      <span className="text-ink-900 font-medium">{doc.name}</span>
-                      <span className="sm:col-span-2 text-sm text-ink-600">{doc.detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <ButtonLink to="/capabilities">Explore capabilities</ButtonLink>
+              <ButtonLink href="#entity" variant="secondary">Supplier documents</ButtonLink>
             </div>
           </div>
         </Container>
-      </Section>
+      </section>
 
       {/* Terms of engagement */}
       <Section id="terms-of-engagement" tone="muted">
@@ -170,50 +137,35 @@ const CompanyPage = () => {
         </Container>
       </Section>
 
-      {/* Delivery history */}
-      <Section id="track-record">
+      {/* Legal entity */}
+      <Section id="entity">
         <Container>
-          <SectionHeading
-            eyebrow="Track record"
-            title="Delivery history"
-            lede={PROVENANCE + ' The clients were subcontracting intermediaries covered by NDA, so they are not named here. We can describe scope, volume and duration under NDA on request.'}
-          />
-
-          <div className="mt-12 border-t border-ink-200">
-            <SpecTable
-              rows={TRACK_RECORD.map((item) => ({
-                label: item.label,
-                value: item.value,
-                detail: item.detail,
-              }))}
-            />
-          </div>
-
-          <div className="mt-12 grid md:grid-cols-3 gap-x-10 gap-y-10">
-            {CASE_STUDIES.map((study) => (
-              <div key={study.title} className="border-t border-ink-300 pt-6">
-                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-600 mb-3">
-                  {study.discipline}
-                </div>
-                <h3 className="text-lg font-semibold text-ink-950 mb-3 leading-snug">
-                  {study.title}
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-4">
+              <SectionHeading
+                eyebrow="Supplier information"
+                title="Registration and documentation"
+                lede="Contact us for supporting documents or send your supplier questionnaire for review."
+              />
+            </div>
+            <div className="lg:col-span-8">
+              <div className="border-t border-ink-200">
+                <SpecTable rows={entityRows} />
+              </div>
+              <div className="mt-12">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-ink-500 mb-4">
+                  Documents available on request
                 </h3>
-                <ul className="space-y-2">
-                  {study.facts.map((fact) => (
-                    <li key={fact.label} className="text-sm text-ink-600 leading-relaxed">
-                      <span className="text-ink-500">{fact.label}:</span> {fact.value}
+                <ul className="divide-y divide-ink-200 border-y border-ink-200">
+                  {DOCUMENTS_AVAILABLE.map((doc) => (
+                    <li key={doc.name} className="py-3 grid sm:grid-cols-3 gap-1 sm:gap-6">
+                      <span className="text-ink-900 font-medium">{doc.name}</span>
+                      <span className="sm:col-span-2 text-sm text-ink-600">{doc.detail}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-ink-200 flex flex-col md:flex-row md:items-baseline gap-3 md:gap-10">
-            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500 shrink-0">
-              Locales delivered in
             </div>
-            <p className="text-ink-700">{LOCALES_DELIVERED.join(' · ')}</p>
           </div>
         </Container>
       </Section>
@@ -244,6 +196,7 @@ const CompanyPage = () => {
         </Container>
       </Section>
 
+      </main>
       <Footer />
     </div>
   );

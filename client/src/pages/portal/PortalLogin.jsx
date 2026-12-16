@@ -9,7 +9,7 @@ import { MailCheck } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 
 const TITLES = {
-  signin: "Sign in",
+  signin: "Welcome back",
   signup: "Create an account",
   forgot: "Reset your password",
 };
@@ -140,6 +140,8 @@ export default function PortalLogin({ initialMode = "signin" }) {
 
   return (
     <AuthShell title={TITLES[mode]}>
+      {mode === "signin" && <p className="mb-5 text-sm text-ink-600">Sign in to your {COMPANY.name} contributor account.</p>}
+      {mode === "forgot" && <p className="mb-5 text-sm text-ink-600">Enter your account email to receive a password reset link.</p>}
       {mode === "signup" && (
         <p className="mb-5 text-sm text-ink-600 leading-relaxed">
           Join {COMPANY.name} as a contributor to take part in our data projects.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Check, ExternalLink, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth, applicationFor, hasConsented, formatDate, formatMoney } from "../../lib/portal";
@@ -12,7 +12,12 @@ import { Button } from "../../components/ui/Button";
 const EMPTY = { project: "", category: "", quantity: "", files_url: "", notes: "" };
 
 function SubmissionForm({ projects, onSaved }) {
-  const [values, setValues] = useState({ ...EMPTY, project: projects[0].slug });
+  const [params] = useSearchParams();
+  const [values, setValues] = useState(() => ({
+    ...EMPTY,
+    project: (projects.find(p => p.slug === params.get("project")) || projects[0]).slug,
+  }));
+  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const project = projects.find((p) => p.slug === values.project) || projects[0];
@@ -36,11 +41,13 @@ function SubmissionForm({ projects, onSaved }) {
       return;
     }
     setValues({ ...EMPTY, project: project.slug });
+    setSaved(true);
     onSaved();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} onChange={() => setSaved(false)} className="space-y-4">
+      {projects.length === 1 && <p className="rounded-lg bg-accent-50 px-4 py-3 text-sm font-medium text-accent-700">{project.title}</p>}
       {projects.length > 1 && (
         <Field label="Project">
           <Select value={values.project} onChange={(e) => setValues({ ...EMPTY, project: e.target.value })}>
@@ -66,7 +73,7 @@ function SubmissionForm({ projects, onSaved }) {
         <Input
           type="number"
           required
-          min="0.1"
+          min={project.unit === "minutes" || project.unit === "hours" ? "0.1" : "1"}
           step={project.unit === "minutes" || project.unit === "hours" ? "0.1" : "1"}
           inputMode="decimal"
           value={values.quantity}
@@ -82,6 +89,7 @@ function SubmissionForm({ projects, onSaved }) {
         <Textarea value={values.notes} onChange={set("notes")} />
       </Field>
 
+      <Notice tone="success">{saved && "Work logged and awaiting review."}</Notice>
       <Notice tone="error">{error}</Notice>
       <Button type="submit" loading={busy} className="w-full sm:w-auto">
         Log work
@@ -128,7 +136,7 @@ function SubmissionItem({ submission, projectTitle, onDelete }) {
             </a>
           )}
           {!reviewed && (
-            <button onClick={() => onDelete(s)} className="inline-flex items-center gap-1 text-ink-500 hover:text-signal-error">
+            <button onClick={() => onDelete(s)} className="inline-flex min-h-11 items-center gap-1 text-ink-500 hover:text-signal-error">
               <Trash2 size={13} aria-hidden="true" /> Remove
             </button>
           )}
@@ -180,7 +188,7 @@ export default function PortalSubmissions() {
   ) : null;
 
   return (
-    <PortalLayout title="Submissions" aside={aside}>
+    <PortalLayout title="Submissions" intro="Track your work from submission to review." aside={aside}>
       <Panel title="Log work">
         {loggable.length > 0 ? (
           <SubmissionForm projects={loggable} onSaved={reload} />
@@ -191,17 +199,17 @@ export default function PortalSubmissions() {
         ) : (
           <p className="text-[15px] text-ink-700">
             You can log work once you're accepted on a project.{" "}
-            <Link to="/user/dashboard" className="font-medium text-accent-700 hover:underline">See open projects</Link>
+            <Link to="/user/projects" className="font-medium text-accent-700 hover:underline">See open projects</Link>
           </p>
         )}
       </Panel>
 
       <Panel title="Your work">
         <Notice tone="error">{error || deleteError}</Notice>
-        {!loaded ? (
+        {error ? null : !loaded ? (
           <Spinner />
         ) : submissions.length === 0 ? (
-          <p className="text-[15px] text-ink-500">Nothing logged yet.</p>
+          <p className="text-[15px] text-ink-500">Your entries, feedback and accepted earnings will appear here.</p>
         ) : (
           <ul className="divide-y divide-ink-100">
             {submissions.map((s) => (

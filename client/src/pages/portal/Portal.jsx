@@ -76,6 +76,7 @@ export default function Portal() {
           element={guarded(<PortalOnboarding />, { onboarding: true })}
         />
         <Route path="dashboard" element={guarded(<PortalDashboard />)} />
+        <Route path="projects" element={guarded(<PortalDashboard directory />)} />
         <Route path="projects/:slug" element={guarded(<PortalProject />)} />
         <Route path="submissions" element={guarded(<PortalSubmissions />)} />
         <Route path="payments" element={guarded(<PortalPayments />)} />

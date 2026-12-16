@@ -62,23 +62,16 @@ function countryFromPhone(phone, hint) {
   return DIAL_BY_ISO[PREFERRED[dial]] || DIAL_CODES.map(([name]) => DIAL_BY_NAME[name]).find((c) => c.dial === dial);
 }
 
-/** The browser's region, e.g. KE from "en-KE", if it is one of ours. */
-function countryFromBrowser() {
-  const region = (navigator.language || "").split("-")[1]?.toUpperCase();
-  return DIAL_BY_ISO[region] || null;
-}
-
 /**
  * Phone number with a country-code picker. Stored as one string,
- * "+<code> <number>", as before. The code follows the saved number, else the
- * country chosen below it, else the browser's region; a pasted "+..." number
- * sets it too. A leading trunk 0 is dropped (0712... in Kenya is +254 712...),
+ * "+<code> <number>". Use the saved number or explicitly chosen country.
+ * A pasted international number sets the code too. A leading trunk 0 is dropped,
  * except for Italy and the Vatican, where it is part of the number.
  */
 function PhoneInput({ id, value, onChange, country }) {
   const [picked, setPicked] = useState(null);
   const parsed = countryFromPhone(value, DIAL_BY_NAME[country]);
-  const current = picked || parsed || DIAL_BY_NAME[country] || countryFromBrowser();
+  const current = picked || parsed || DIAL_BY_NAME[country];
   const prefix = current ? `+${current.dial}` : "";
   const local = parsed
     ? value.trim().replace(new RegExp(`^\\+\\s*${parsed.dial}`), "").trim()
@@ -87,7 +80,7 @@ function PhoneInput({ id, value, onChange, country }) {
   // The trunk 0 is dropped only on leaving the field, so it doesn't vanish mid-typing.
   const compose = (number, target = current, tidy = false) => {
     const trimmed = number.trim();
-    const cleaned = tidy && target?.dial !== "39" ? trimmed.replace(/^0+(?=\d)/, "") : trimmed;
+    const cleaned = tidy && target && target.dial !== "39" ? trimmed.replace(/^0+(?=\d)/, "") : trimmed;
     if (!cleaned) return "";
     return target ? `+${target.dial} ${cleaned}` : cleaned;
   };
@@ -155,6 +148,12 @@ export function ContactFields({ values, onChange }) {
       <Field label="Full name" hint="As on your ID">
         <Input required value={values.full_name} onChange={set("full_name")} autoComplete="name" />
       </Field>
+      <Field label="Country">
+        <Select required value={values.country} onChange={set("country")} autoComplete="country-name">
+          <option value="">Choose a country</option>
+          {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+        </Select>
+      </Field>
       <Field label="Phone or WhatsApp">
         <PhoneInput
           value={values.phone}
@@ -162,19 +161,6 @@ export function ContactFields({ values, onChange }) {
           country={values.country}
         />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Country">
-          <Select required value={values.country} onChange={set("country")} autoComplete="country-name">
-            <option value="">Choose</option>
-            {COUNTRIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Town or city">
-          <Input required value={values.city} onChange={set("city")} autoComplete="address-level2" />
-        </Field>
-      </div>
     </div>
   );
 }
@@ -207,7 +193,7 @@ function LanguageEditor({ row, index, onChange, onDone, onRemove }) {
   const regions = LANGUAGE_REGIONS[row.language.trim()];
   return (
     <div className="space-y-4 rounded-lg bg-ink-50 p-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Language">
           <Input list="language-options" value={row.language} onChange={set("language")} placeholder="e.g. Spanish" />
         </Field>
@@ -452,7 +438,7 @@ export function WorkFields({ values, onChange, userId, cvPath, extrasOpen = fals
   return (
     <div className="space-y-7">
       <Chips legend="Work" options={SKILLS} selected={values.skills} onChange={setValue("skills")} />
-      <Chips legend="You have" options={EQUIPMENT} selected={values.equipment} onChange={setValue("equipment")} />
+      <Chips legend="Equipment available (optional)" options={EQUIPMENT} selected={values.equipment} onChange={setValue("equipment")} />
       <div>
         <p className="mb-2.5 text-[15px] font-semibold text-ink-900">Hours a week</p>
         <Segmented

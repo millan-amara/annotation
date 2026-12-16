@@ -165,5 +165,5 @@ export const PAYMENT_TERMS = {
   summary:
     "Paid monthly in US dollars. Everything we accept in a calendar month is paid by the 15th of the next month, by Payoneer, bank transfer, PayPal or M-Pesa.",
   conversion:
-    "We pay the fee for sending every payment. Payoneer, PayPal and international bank payments are sent in US dollars; any fee your bank or provider charges to receive or convert them is set by them. International bank transfers are sent once your balance reaches US$50; smaller balances carry over to the next month. Payments to M-Pesa and Kenyan bank accounts are sent in KES at the Central Bank of Kenya mean rate on the day we pay. Each payment shows the amount sent and any rate used.",
+    "We cover sending fees. Your bank or provider may charge to receive or convert a payment. International bank transfers have a US$50 minimum. Smaller balances carry over to the next month. For KES payments we use the Central Bank of Kenya mean rate on the payment date. Each payment shows the amount sent and any rate used.",
 };

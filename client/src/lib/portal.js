@@ -68,7 +68,6 @@ export function isProfileComplete(profile) {
     profile?.full_name &&
       profile?.phone &&
       profile?.country &&
-      profile?.city &&
       profile?.languages?.length &&
       profile?.skills?.length &&
       profile?.availability
@@ -91,11 +90,7 @@ export function describePayout(payout) {
     case "payoneer":
     case "paypal":
       return `${PAYOUT_METHOD_LABELS[payout.method]} ${payout.account_email} (${payout.account_name})`;
-    default: {
-      const account = payout.iban ? `IBAN ${payout.iban}` : `account ${payout.account_number}`;
-      const swift = payout.swift_code ? `, SWIFT ${payout.swift_code}` : "";
-      return `${payout.bank_name} (${payout.bank_country}), ${payout.account_name}, ${account}${swift}`;
-    }
+    default: return "";
   }
 }
 
@@ -169,7 +164,6 @@ export const EMPTY_PROFILE = {
   full_name: "",
   phone: "",
   country: "",
-  city: "",
   languages: [],
   translation_pairs: [],
   skills: [],
@@ -203,7 +197,6 @@ export function profileUpdate(values) {
     full_name: values.full_name.trim(),
     phone: values.phone.trim(),
     country: values.country,
-    city: values.city.trim(),
     languages: values.languages
       .filter((l) => l.language.trim())
       .map((l) => ({
@@ -248,7 +241,7 @@ export function applicationMessage(application, profile) {
     case "paused":
       return "Your place on this project is paused, so new batches can't be logged for now.";
     case "rejected":
-      return "We couldn't offer you a place on this project. We'll let you know about others.";
+      return "We couldn't offer you a place on this project. You can still apply to other open projects.";
     case "withdrawn":
       return "You withdrew from this project. You can apply again while it's open.";
     default:

@@ -3,27 +3,18 @@ import { Smartphone, Landmark, Wallet, Mail } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { COUNTRIES } from "../../data/countries";
 import { PAYMENT_TERMS } from "../../data/portal";
-import { Checkbox, Field, Input, Notice } from "./Controls";
+import { BANK_FIELDS, bankProblem } from "../../lib/bankTransfer";
+import { Checkbox, Field, Input, Notice, Select, Textarea } from "./Controls";
 import { Button } from "../ui/Button";
 
-/**
- * Methods offered, in the order shown: the international ones first, since
- * most contributors are outside Kenya. M-Pesa is offered only to people in
- * Kenya, where we send it from. PayPal cannot pay out in some countries
- * (Pakistan among them), so it is offered with that caveat rather than
- * hidden: availability changes and the contributor knows their own account.
- */
 const METHODS = [
-  { id: "payoneer", label: "Payoneer", icon: Wallet, hint: "Most countries" },
-  { id: "bank", label: "Bank transfer", icon: Landmark, hint: `Any country · outside Kenya, from US$${PAYMENT_TERMS.bankTransferMinimum}` },
-  { id: "paypal", label: "PayPal", icon: Mail, hint: "Not in some countries, e.g. Pakistan" },
-  { id: "mpesa", label: "M-Pesa", icon: Smartphone, hint: "To your phone, in KES", kenyaOnly: true },
+  { id: "payoneer", label: "Payoneer", icon: Wallet, hint: "Account email" },
+  { id: "bank", label: "Bank transfer", icon: Landmark, hint: "Direct to your account" },
+  { id: "paypal", label: "PayPal", icon: Mail, hint: "Account email" },
+  { id: "mpesa", label: "M-Pesa", icon: Smartphone, hint: "Mobile money", kenyaOnly: true },
 ];
 
-const FIELDS = [
-  "mpesa_number", "mpesa_name", "account_email", "bank_name", "bank_branch",
-  "bank_country", "account_name", "account_number", "iban", "swift_code",
-];
+const FIELDS = ["mpesa_number", "mpesa_name", "account_email", ...BANK_FIELDS];
 
 const clean = (value) => (value || "").trim() || null;
 
@@ -39,40 +30,54 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
   const [sameAsPhone, setSameAsPhone] = useState(!payout?.mpesa_number || payout.mpesa_number === phone);
   const [values, setValues] = useState(() => {
     const v = Object.fromEntries(FIELDS.map((f) => [f, payout?.[f] || ""]));
-    v.bank_country ||= country || "";
     v.account_name ||= payout?.method === "mpesa" ? "" : fullName || "";
     return v;
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (key) => (e) => setValues({ ...values, [key]: e.target.value });
-  const kenyanBank = values.bank_country === "Kenya";
+  const domestic = values.bank_country === "Kenya";
+  const changeBankCountry = e => {
+    const next = e.target.value;
+    // Invalidate destination-specific fields when switching banking routes.
+    setValues(prev => ({
+      ...prev, bank_country: next, iban: "", account_number: "", swift_code: "",
+      bank_name: "", bank_address: "", bank_branch: "", routing_code: "", intermediary_details: "",
+    }));
+    setError("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (method === "bank" && !clean(values.iban) && !clean(values.account_number)) {
-      setError("Enter your IBAN or your account number.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-
     const keep = {
       mpesa: ["mpesa_number", "mpesa_name"],
       payoneer: ["account_email", "account_name"],
       paypal: ["account_email", "account_name"],
-      bank: ["bank_name", "bank_branch", "bank_country", "account_name", "account_number", "iban", "swift_code"],
+      bank: BANK_FIELDS,
     }[method];
     const row = { user_id: userId, method };
     for (const f of FIELDS) row[f] = keep.includes(f) ? clean(values[f]) : null;
     if (method === "mpesa" && sameAsPhone) row.mpesa_number = phone;
     if (row.account_email) row.account_email = row.account_email.toLowerCase();
+    if (domestic) row.iban = null;
     if (row.iban) row.iban = row.iban.replace(/\s+/g, "").toUpperCase();
-    if (row.swift_code) row.swift_code = row.swift_code.toUpperCase();
+    if (row.swift_code) row.swift_code = row.swift_code.replace(/\s/g, "").toUpperCase();
+    if (method === "bank") {
+      const problem = bankProblem(row);
+      if (problem) return setError(problem);
+    }
+    // Do not require migration 008 for other methods or existing basic details.
+    for (const key of ["beneficiary_address", "bank_address", "routing_code", "intermediary_details"]) {
+      if (!payout?.[key] && !row[key]) delete row[key];
+    }
+    setError("");
+    setBusy(true);
 
     const { error: saveError } = await supabase.from("payout_details").upsert(row);
     setBusy(false);
-    if (saveError) setError(saveError.message);
+    if (saveError) setError(saveError.code === "PGRST204"
+      ? "We could not save the transfer details. Please contact support."
+      : saveError.message);
     else onSaved();
   };
 
@@ -93,7 +98,7 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
                 name="method"
                 value={m.id}
                 checked={method === m.id}
-                onChange={() => setMethod(m.id)}
+                onChange={() => { setError(""); setMethod(m.id); }}
                 className="sr-only"
               />
               <m.icon size={20} className={method === m.id ? "text-accent-700" : "text-ink-500"} aria-hidden="true" />
@@ -140,40 +145,63 @@ export default function PayoutForm({ userId, phone, country, fullName, payout, o
 
       {method === "bank" && (
         <div className="space-y-4">
-          <datalist id="bank-country-options">
-            {COUNTRIES.map((c) => <option key={c} value={c} />)}
-          </datalist>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Country of the bank">
-              <Input required list="bank-country-options" value={values.bank_country} onChange={set("bank_country")} />
+          <Field label="Bank country">
+            <Select required value={values.bank_country} onChange={changeBankCountry} autoComplete="off">
+              <option value="">Choose the country of your bank</option>
+              {values.bank_country && !COUNTRIES.includes(values.bank_country) && (
+                <option value={values.bank_country}>{values.bank_country}</option>
+              )}
+              {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+            </Select>
+          </Field>
+          {values.bank_country && <>
+            <p className="rounded-lg bg-ink-50 p-3 text-sm text-ink-700">
+              {domestic ? "Transfer currency: KES" :
+                `Transfer currency: USD. Balances below US$${PAYMENT_TERMS.bankTransferMinimum} carry over to the next month.`}
+            </p>
+            <Field label="Account holder’s full name" hint="Use your name exactly as it appears on your bank account.">
+              <Input required value={values.account_name} onChange={set("account_name")} />
             </Field>
             <Field label="Bank name">
               <Input required value={values.bank_name} onChange={set("bank_name")} />
             </Field>
-          </div>
-          <Field label="Account name" hint="Must be your own account">
-            <Input required value={values.account_name} onChange={set("account_name")} />
-          </Field>
-          {!kenyanBank && (
-            <Field label="IBAN" hint="Leave blank if your bank doesn't use one" optional>
-              <Input value={values.iban} onChange={set("iban")} autoCapitalize="characters" />
+            {!domestic && (
+              <Field label="IBAN" optional hint="Use the IBAN if your bank provides one. Otherwise enter your account number below.">
+                <Input value={values.iban} onChange={set("iban")} autoCapitalize="characters" spellCheck={false} />
+              </Field>
+            )}
+            <Field label="Account number" optional={!domestic && !!clean(values.iban)}>
+              <Input required={domestic || !clean(values.iban)} value={values.account_number} onChange={set("account_number")} autoComplete="off" />
             </Field>
-          )}
-          <Field
-            label="Account number"
-            hint={kenyanBank ? undefined : "Needed if you have no IBAN"}
-            optional={!kenyanBank}
-          >
-            <Input required={kenyanBank} value={values.account_number} onChange={set("account_number")} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="SWIFT / BIC code" optional={kenyanBank}>
-              <Input required={!kenyanBank} value={values.swift_code} onChange={set("swift_code")} autoCapitalize="characters" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="SWIFT / BIC" optional={domestic} hint="8 or 11 characters">
+                <Input required={!domestic} value={values.swift_code} onChange={set("swift_code")} autoCapitalize="characters" spellCheck={false} />
+              </Field>
+              <Field label="Branch" optional>
+                <Input value={values.bank_branch} onChange={set("bank_branch")} />
+              </Field>
+            </div>
+            <Field label="Routing or clearing code" optional hint="Enter the code type and number shown in your bank’s transfer instructions, such as ABA, IFSC or sort code.">
+              <Input value={values.routing_code} onChange={set("routing_code")} maxLength={100} />
             </Field>
-            <Field label="Branch" optional>
-              <Input value={values.bank_branch} onChange={set("bank_branch")} />
-            </Field>
-          </div>
+            <details className="portal-disclosure rounded-lg border border-ink-200 px-4"
+              open={Boolean(payout?.bank_address || payout?.beneficiary_address || payout?.intermediary_details) || undefined}>
+              <summary>Addresses and intermediary bank details</summary>
+              <div className="space-y-4 pb-4">
+                <p className="text-sm text-ink-600">Complete these fields when your bank’s incoming transfer instructions call for them.</p>
+                <Field label="Account holder’s address" optional hint="Use the full address on your bank records, including country and postal code.">
+                  <Textarea rows={2} value={values.beneficiary_address} onChange={set("beneficiary_address")} maxLength={300} />
+                </Field>
+                <Field label="Bank address" optional>
+                  <Textarea rows={2} value={values.bank_address} onChange={set("bank_address")} maxLength={300} />
+                </Field>
+                <Field label="Intermediary bank" optional hint="Include the bank name, SWIFT / BIC and any routing reference supplied by your bank.">
+                  <Textarea rows={3} value={values.intermediary_details} onChange={set("intermediary_details")} maxLength={500} />
+                </Field>
+              </div>
+            </details>
+            <p className="text-sm text-ink-600">Never enter a PIN, password or card security code.</p>
+          </>}
         </div>
       )}
 

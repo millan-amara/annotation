@@ -15,7 +15,19 @@ export const UNITS = {
   tasks: { one: "task", many: "tasks", hint: "e.g. ratings, translations or annotations" },
 };
 
-export const PROJECT_STATUSES = ["draft", "open", "closed"];
+export function deadlinePassed(project, now = new Date()) {
+  return Boolean(project.deadline && now.getTime() > Date.parse(project.deadline + "T23:59:59.999+03:00"));
+}
+
+export function recruiting(project) {
+  return project.open && !deadlinePassed(project);
+}
+
+export function deadlineLabel(date) {
+  return new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {
+    timeZone: "UTC", day: "numeric", month: "short", year: "numeric",
+  }) + " (Nairobi time)";
+}
 
 /** "12.5 minutes", "1 task" */
 export function formatQuantity(quantity, unit) {
@@ -34,6 +46,10 @@ export function projectFromRow(row) {
     location: row.location || "",
     status: row.status,
     open: row.status === "open",
+    deadline: row.application_deadline || "",
+    goal: row.contributor_target ?? "",
+    workload: row.workload || "",
+    instructions: row.instructions || "",
     summary: row.summary || "",
     categoriesLabel: row.categories_label || "",
     categories: row.categories || [],
@@ -64,6 +80,10 @@ export function projectToRow(p) {
     kind: p.kind.trim() || null,
     location: p.location.trim() || null,
     status: p.status,
+    ...(p.deadline !== undefined && { application_deadline: p.deadline || null }),
+    ...(p.goal !== undefined && { contributor_target: p.goal ? Number(p.goal) : null }),
+    ...(p.workload !== undefined && { workload: p.workload.trim() || null }),
+    ...(p.instructions !== undefined && { instructions: p.instructions.trim() || null }),
     summary: p.summary.trim(),
     categories_label: p.categoriesLabel.trim() || null,
     categories: p.categories,
@@ -124,6 +144,10 @@ export function emptyProject() {
     kind: "",
     location: "",
     status: "draft",
+    deadline: "",
+    goal: "",
+    workload: "",
+    instructions: "",
     summary: "",
     categoriesLabel: "",
     categories: [],

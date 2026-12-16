@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useAuth, describePayout, formatAmounts, formatDate, formatMoney, periodLabel } from "../../lib/portal";
+import { useAuth, formatDate, formatMoney, periodLabel } from "../../lib/portal";
 import { useContributorData } from "../../lib/usePortalData";
 import { PAYMENT_TERMS } from "../../data/portal";
 import PortalLayout from "../../components/portal/PortalLayout";
 import PayoutForm from "../../components/portal/PayoutForm";
-import { NextPaymentStat, Statement } from "../../components/portal/Money";
-import { Notice, Panel, Spinner, Stat } from "../../components/portal/Controls";
+import { Balance, PayoutDestination, Statement } from "../../components/portal/Money";
+import { Notice, Panel, Spinner } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
 
 /** 1st, 2nd, 3rd, 15th... */
@@ -17,6 +17,7 @@ function ordinal(n) {
 
 function PayoutPanel() {
   const { user, profile, payout, refresh } = useAuth();
+  const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
 
   if (!payout || editing) {
@@ -36,6 +37,7 @@ function PayoutPanel() {
           onSaved={async () => {
             await refresh();
             setEditing(false);
+            setSaved(true);
           }}
           onCancel={payout ? () => setEditing(false) : undefined}
         />
@@ -46,10 +48,11 @@ function PayoutPanel() {
   return (
     <Panel
       title="Payment details"
-      action={<Button variant="secondary" onClick={() => setEditing(true)}>Change</Button>}
+      action={<Button variant="secondary" onClick={() => { setSaved(false); setEditing(true); }}>Change</Button>}
     >
-      <p className="text-[15px] text-ink-900">{describePayout(payout)}</p>
-      <p className="mt-1.5 text-[13px] text-ink-500">Updated {formatDate(payout.updated_at)}</p>
+      <Notice tone="success">{saved && "Payment details saved."}</Notice>
+      <p className="text-[15px] text-ink-900"><PayoutDestination payout={payout} /></p>
+      {payout.updated_at && <p className="mt-1.5 text-[13px] text-ink-500">Updated {formatDate(payout.updated_at)}</p>}
     </Panel>
   );
 }
@@ -60,11 +63,6 @@ export default function PortalPayments() {
 
   const aside = (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-        <NextPaymentStat totals={totals} />
-        <Stat label="Earned" value={formatAmounts(totals.earned)} hint="all time" />
-        <Stat label="Paid" value={formatAmounts(totals.paid)} hint="all time" />
-      </div>
       <Panel title="How you're paid">
         <dl className="space-y-2.5 text-[15px]">
           <div>
@@ -91,20 +89,19 @@ export default function PortalPayments() {
   );
 
   return (
-    <PortalLayout title="Payments" aside={aside} asideFirst>
-      <Notice tone="error">{error}</Notice>
-
+    <PortalLayout title="Payments" aside={aside}
+      summary={error ? <Notice tone="error">{error}</Notice> : !loaded ? <Spinner /> : <Balance totals={totals} payout={payout} />}
+    >
       <PayoutPanel />
 
+      {loaded && !error && <>
       <Panel title="Monthly statement">
-        {!loaded ? <Spinner /> : <Statement lines={totals.statement} />}
+        <Statement lines={totals.statement} />
       </Panel>
 
       <Panel title="Payment history">
-        {!loaded ? (
-          <Spinner />
-        ) : payments.length === 0 ? (
-          <p className="text-sm text-ink-500">No payments yet.</p>
+        {payments.length === 0 ? (
+          <p className="text-sm text-ink-500">Completed transfers will appear here with their date, method and reference.</p>
         ) : (
           <ul className="divide-y divide-ink-100">
             {payments.map((p) => (
@@ -135,6 +132,7 @@ export default function PortalPayments() {
           </ul>
         )}
       </Panel>
+      </>}
     </PortalLayout>
   );
 }

@@ -1,3 +1,4 @@
+import { allRows } from "./allRows";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
 import { payDateFor, periodOf } from "./portal";
@@ -117,16 +118,16 @@ export function useContributorData(userId, payout = null) {
 
   const reload = useCallback(async () => {
     const [s, p] = await Promise.all([
-      supabase
+      allRows(() => supabase
         .from("submissions")
         .select("*")
         .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
-      supabase
+        .order("created_at", { ascending: false }).order("id")),
+      allRows(() => supabase
         .from("payments")
         .select("*")
         .eq("user_id", userId)
-        .order("paid_on", { ascending: false }),
+        .order("paid_on", { ascending: false }).order("id")),
     ]);
     setState({
       submissions: s.data ?? [],

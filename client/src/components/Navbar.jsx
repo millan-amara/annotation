@@ -31,7 +31,7 @@ function Navbar() {
           <span className="font-display text-[19px] font-semibold tracking-tight text-ink-950">{COMPANY.name}</span>
         </Link>
 
-        <div className="hidden items-center gap-7 md:flex lg:gap-8">
+        <div className="hidden items-center gap-7 min-[900px]:flex lg:gap-8">
           {primaryLinks.map((item) => item.route ? (
             <NavLink key={item.label} to={item.to} end className={linkClass}>{item.label}</NavLink>
           ) : (
@@ -44,7 +44,7 @@ function Navbar() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="rounded-sm p-2 text-ink-800 hover:bg-ink-100 md:hidden"
+          className="rounded-sm p-2 text-ink-800 hover:bg-ink-100 min-[900px]:hidden"
           aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
@@ -54,7 +54,7 @@ function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="max-h-[80vh] overflow-y-auto border-t border-[#e9e6ec] bg-white md:hidden">
+        <div id="mobile-navigation" className="max-h-[80vh] overflow-y-auto border-t border-[#e9e6ec] bg-white min-[900px]:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4">
             {primaryLinks.map((item) => item.route ? (
               <NavLink key={item.label} to={item.to} end onClick={closeMenu} className={({ isActive }) => `rounded-sm px-3 py-3 text-[15px] hover:bg-ink-100 ${isActive ? 'font-semibold text-ink-950' : 'text-ink-800'}`}>

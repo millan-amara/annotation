@@ -1,17 +1,19 @@
 import { Link } from "react-router-dom";
+import { recruiting, deadlineLabel } from "../../lib/projects";
 import { ExternalLink } from "lucide-react";
 import {
   useAuth,
   applicationFor,
   applicationMessage,
   hasConsented,
-  formatAmounts,
+  formatDate,
+  formatMoney,
 } from "../../lib/portal";
 import { useContributorData } from "../../lib/usePortalData";
 import PortalLayout from "../../components/portal/PortalLayout";
 import { GettingStarted, HelpCard } from "../../components/portal/DashboardAside";
-import { NextPaymentStat } from "../../components/portal/Money";
-import { Notice, Panel, Stat, StatusPill } from "../../components/portal/Controls";
+import { Balance } from "../../components/portal/Money";
+import { Notice, Panel, Spinner, StatusPill } from "../../components/portal/Controls";
 import { ButtonLink } from "../../components/ui/Button";
 
 /**
@@ -22,36 +24,45 @@ function ProjectCard({ project, application, consents, profile }) {
   const status = application?.status;
   const termsCurrent = hasConsented(consents, project.slug, project.consent);
   const brief = `/user/projects/${project.slug}`;
-  const approved = status === "approved";
-  const canApply = (!status || status === "withdrawn") && project.open;
+  const approved = status === "approved" && project.open;
+  const canApply = (!status || status === "withdrawn") && recruiting(project);
 
   const primary = canApply
     ? { to: brief, label: status ? "Apply again" : "View and apply" }
     : approved && !termsCurrent
       ? { to: brief, label: "Review the new terms" }
       : approved
-        ? { to: "/user/submissions", label: project.contributorLogging ? "Log work" : "Your work" }
+        ? { to: "/user/submissions?project=" + encodeURIComponent(project.slug), label: project.contributorLogging ? "Log work" : "Your work" }
         : null;
 
   const linkClass = "inline-flex h-11 items-center gap-1 text-[15px] font-medium text-accent-700 hover:underline";
 
   return (
     <Panel>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-ink-950">{project.title}</h3>
           {(project.kind || project.location) && (
             <p className="mt-1 text-sm text-ink-500">{[project.kind, project.location].filter(Boolean).join(" · ")}</p>
           )}
         </div>
-        {status && <StatusPill status={status} />}
+        <StatusPill status={project.open ? status || "open" : "closed"} />
       </div>
 
+      {canApply && (project.workload || project.deadline) && (
+        <p className="mt-2 text-sm text-ink-600">
+          {[project.workload, project.deadline && "Apply by " + deadlineLabel(project.deadline)].filter(Boolean).join(" / ")}
+        </p>
+      )}
       {status && status !== "withdrawn" ? (
         <p className="mt-3 text-[15px] leading-relaxed text-ink-800">
-          {approved && !termsCurrent
+          {!project.open ? "This project is closed. Your work history is available under Submissions." : approved && !termsCurrent
             ? "The project terms have changed. Agree to them to keep logging work."
-            : applicationMessage(application, profile)}
+            : approved && project.contributorLogging
+              ? "Log each batch when you finish. You can track the review under Submissions."
+              : approved ? "We record your work from the project platform. Check Submissions for feedback."
+              : applicationMessage(application, profile)}
+          {status === "applied" && application.created_at && <span className="mt-1 block text-sm text-ink-500">Applied {formatDate(application.created_at)}</span>}
         </p>
       ) : (
         <p className="mt-3 text-[15px] leading-relaxed text-ink-700 line-clamp-2 whitespace-pre-line">{project.summary}</p>
@@ -72,17 +83,18 @@ function ProjectCard({ project, application, consents, profile }) {
   );
 }
 
-export default function PortalDashboard() {
+export default function PortalDashboard({ directory = false }) {
   const { profile, consents, payout, applications, projects } = useAuth();
-  const { totals, error } = useContributorData(profile.id, payout);
+  const { totals, error, loaded, submissions, payments } = useContributorData(profile.id, payout);
   const firstName = profile.full_name.split(" ")[0];
   const approvedAny = applications.some((a) => a.status === "approved");
   const shown = projects.filter(
-    (p) => p.open || (p.status !== "draft" && applicationFor(applications, p.slug))
+    (p) => recruiting(p) || (p.status !== "draft" && applicationFor(applications, p.slug))
   );
   const hasActivity = approvedAny || totals.logged > 0;
   const appliedAny = applications.some((a) => a.status !== "withdrawn");
-  const firstOpen = projects.find((p) => p.open);
+  const available = shown.filter(p => recruiting(p) && [undefined, "withdrawn"].includes(applicationFor(applications, p.slug)?.status));
+  const firstOpen = available[0];
 
   const steps = [
     { label: "Create your account", done: true },
@@ -92,7 +104,7 @@ export default function PortalDashboard() {
       to: firstOpen ? `/user/projects/${firstOpen.slug}` : undefined,
       hint: firstOpen
         ? "Read the brief, answer a few questions and agree to the terms."
-        : "None is open yet. We'll contact you when one matches your profile.",
+        : "Check Projects for openings or enable project alerts in your profile.",
     },
     {
       label: "Get accepted",
@@ -107,68 +119,86 @@ export default function PortalDashboard() {
     },
     {
       label: "Get your first work reviewed",
-      done: totals.logged > 0,
+      done: totals.logged > totals.pending,
       to: "/user/submissions",
       hint: "Reviews, feedback and earnings appear under Submissions.",
     },
   ];
 
-  const aside = (
-    <>
-      <GettingStarted steps={steps} />
-      <HelpCard />
-    </>
-  );
+  const active = shown.filter(project => project.open && applicationFor(applications, project.slug)?.status === "approved");
+  const waiting = shown.filter(project => project.open && applicationFor(applications, project.slug)?.status === "applied");
+  const priority = active.length ? active : waiting;
+  const visible = directory ? shown : priority.length ? priority : available.slice(0, 3);
+  const activity = [
+    ...submissions.map(entry => ({
+      key: "work-" + entry.id,
+      date: entry.reviewed_at || entry.created_at,
+      title: projects.find(project => project.slug === entry.project)?.title || entry.project,
+      status: entry.status,
+      to: "/user/submissions",
+    })),
+    ...payments.map(payment => ({
+      key: "payment-" + payment.id,
+      date: payment.paid_on,
+      title: "Payment sent",
+      amount: formatMoney(payment.amount, payment.currency),
+      to: "/user/payments",
+    })),
+  ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+
+  const intro = directory ? "Browse opportunities and track your applications."
+    : active.length ? "Pick up where you left off or check your latest reviews."
+    : waiting.length ? "Your application is in review. We'll contact you by email or phone."
+    : firstOpen ? "Choose a project to review the requirements and pay."
+    : "You can update your skills and availability in your profile.";
 
   return (
-    <PortalLayout title={`Hello, ${firstName}`} aside={aside}>
-      <Notice tone="error">{error}</Notice>
-
-      {approvedAny && !payout && (
+    <PortalLayout
+      title={directory ? "Projects" : hasActivity || appliedAny ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}
+      intro={intro}
+      aside={<>
+        {!directory && loaded && !error && <GettingStarted steps={steps} />}
+        <HelpCard />
+      </>}
+      summary={!directory && (error ? <Notice tone="error">{error}</Notice>
+        : !loaded ? <Spinner /> : hasActivity && <Balance totals={totals} payout={payout} overview />)}
+    >
+      {!directory && approvedAny && !payout && (
         <Notice>
-          Add your payment details so we can pay you for accepted work.{" "}
-          <Link to="/user/payments" className="font-medium text-accent-700 hover:underline">
-            Add payment details
-          </Link>
+          Where should we send your earnings?{" "}
+          <Link to="/user/payments" className="font-medium text-accent-700 underline">Add payment details</Link>
         </Notice>
       )}
-
-      {hasActivity && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Work logged" value={totals.logged} hint="entries" />
-          <Stat label="Awaiting review" value={totals.pending} />
-          <Stat label="Earned" value={formatAmounts(totals.earned)} hint="all time" />
-          <NextPaymentStat totals={totals} />
-        </div>
-      )}
-
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold tracking-tight text-ink-950">Projects</h2>
-        {shown.length === 0 ? (
-          <Panel>
-            <p className="text-[15px] text-ink-700">
-              No project is open right now. We'll contact you when one needs your
-              languages and skills.
-            </p>
-          </Panel>
-        ) : (
-          shown.map((project) => (
-            <ProjectCard
-              key={project.slug}
-              project={project}
-              application={applicationFor(applications, project.slug)}
-              consents={consents}
-              profile={profile}
-            />
-          ))
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">
+            {directory ? "All projects" : active.length ? "Active projects" : waiting.length ? "Applications" : "Available projects"}
+          </h2>
+          {!directory && <Link className="text-sm font-medium text-accent-700 hover:underline" to="/user/projects">View all projects &rarr;</Link>}
+        </div>
+        {!visible.length && <Panel>
+          <p className="font-medium">No new projects available right now</p>
+          <p className="mt-2 text-sm text-ink-600">Check back here or turn on project alerts in your profile.</p>
+          <Link className="mt-4 inline-block text-sm font-medium text-accent-700" to="/user/profile">Review your profile &rarr;</Link>
+        </Panel>}
+        {visible.map(project => <ProjectCard key={project.slug} project={project}
+          application={applicationFor(applications, project.slug)} consents={consents} profile={profile} />)}
       </section>
-
-      {totals.lastFeedback && (
-        <Panel title="Latest feedback" action={<Link to="/user/submissions" className="text-sm text-accent-700 hover:underline">All submissions</Link>}>
-          <p className="text-[15px] text-ink-800 leading-relaxed">{totals.lastFeedback}</p>
+      {!directory && !error && totals.lastFeedback && (
+        <Panel title="Latest feedback" action={<Link to="/user/submissions" className="text-sm text-accent-700">All submissions</Link>}>
+          <p className="text-[15px] leading-relaxed">{totals.lastFeedback}</p>
         </Panel>
       )}
+      {!directory && !error && activity.length > 0 && <Panel title="Recent activity">
+        <ul className="divide-y divide-ink-100">
+          {activity.map(item => <li key={item.key}>
+            <Link to={item.to} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-accent-700">
+              <span>{item.title}<span className="block text-xs text-ink-500">{formatDate(item.date)}</span></span>
+              {item.status ? <StatusPill status={item.status} /> : <strong>{item.amount}</strong>}
+            </Link>
+          </li>)}
+        </ul>
+      </Panel>}
     </PortalLayout>
   );
 }

@@ -58,6 +58,14 @@ What each migration does:
   minutes, with category and file link optional. Admins can record work
   directly for projects that run on a client's platform.
 
+- `007_project_planning.sql` adds workload, instructions, a contributor target
+  and an application deadline. Run this once after 006 for an existing
+  database before deploying the editor. The fresh schema includes it.
+  The application trigger uses Nairobi time and checks new applications
+  and reapplications, including from a tab left open past the deadline.
+
+- `008_bank_transfer_details.sql` adds optional routing, address and intermediary bank fields to payout records. Apply before deploying the updated payment form.
+
 ## 2. Configure sign-in
 
 **Authentication -> URL Configuration**
@@ -102,32 +110,33 @@ Sign out and back in; an **Admin** tab appears.
 
 ## Adding a project
 
-Admin -> Projects -> **New project**. A project starts as a draft, which only
-admins can see; preview it with **View**.
+Under **Admin > Projects > New project**, choose a template, start from
+scratch or duplicate an existing project. A duplicate gets a new link and
+starts in draft with no deadline, headcount target, applications or work.
+Review any project-specific names, questions or dates copied in the text.
 
-- **Basics**: title, link name (fixed once created), kind of work, where,
-  and a summary. While open, the summary is shown on the public Work with
-  Peskaya page.
-- **The brief**: what contributors need, the checklist shown beside the log
-  form, categories (with a name for them, e.g. Scenario) and the
-  specification, one `Label: requirement` per line.
-- **Work and pay**: the unit work is counted in, the rate per unit (used to
-  pre-fill amounts in review), and the payment line contributors read. Untick
-  **Contributors log their own work** when the work happens on a client
-  platform; you then record it under Review -> Record work.
-- **Application questions**: multiple choice, number or free text.
-- **Project terms**: **Use standard terms** fills in the usual sections
-  (from `docs/contributor-consent.md`). Replace every [bracketed placeholder];
-  the project can't open until you do.
-- **Who we're looking for**: the language, variety, country, skill and
-  equipment the project needs. **Find matching contributors** opens the
-  contributor search with those filters.
+1. **Project details**. Enter a title to save a private draft. Check the
+   generated link before saving because it becomes permanent. Describe
+   eligibility and requirements. Workload, application deadline and target
+   headcount are optional. The target tracks approvals and does not cap
+   applications. The public listing shows the summary and requirements.
+2. **Work and payment**. Choose a unit and enter the USD rate to generate
+   payment wording and prefill review amounts. For variable pay enter a
+   custom description. Check custom wording when changing the rate.
+   Choose who records work. Expand the optional panels for instructions,
+   specifications, application questions, categories and submission checks.
+3. **Review and publish**. Use **Preview** at any stage to try the application
+   without submitting it. Check the template wording against the actual
+   collection, recipients, data use and payment arrangements. Replace
+   bracketed text and confirm the review before publishing. Saved changes
+   to terms create a new version requiring renewed agreement.
 
-Set the status to **open** to list it and take applications, and **closed**
-when recruiting ends; approved contributors keep access to a closed project.
-Every saved change to the terms makes a new version, and approved
-contributors must agree again before they log more work. A draft can be
-deleted until someone applies.
+In the project list, **Find contributors** saves the recruitment filters
+and opens the roster. Filters do not restrict applications. The deadline
+ends recruitment at the end of the selected Nairobi day. Approved people
+can still log work. **Close project** ends both recruitment and new
+contributor submissions. Use **Edit** to reopen a project or extend its
+deadline. Only unused drafts can be deleted.
 
 ## Day-to-day
 
@@ -138,8 +147,10 @@ deleted until someone applies.
    handling) and consent to us holding the profile. Nothing project-specific.
 2. **Finding people**: Admin -> Contributors filters the pool by language,
    variety, level, country, translation pair, skill, equipment and
-   availability. Export the result as CSV, or copy the emails to write to
-   everyone matching at once.
+   availability. Export the full result as CSV for internal use. For new
+   project alerts use **Copy alert emails** and BCC. This includes only
+   complete profiles with a current opt-in. Contributors can change the
+   preference under Profile. Refresh the roster before each outreach.
 3. **Applying**: contributors pick an open project from their home page, read
    the brief, answer the project's questions and agree to its terms.
 4. **Approving**: applications appear under Admin -> Applications, filtered to
@@ -159,9 +170,14 @@ deleted until someone applies.
 6. **Pay, monthly**: work counts towards the month you accept it in review,
    and each month is paid by the 15th of the next (`PAYMENT_TERMS` in
    `client/src/data/portal.js`). Amounts are in USD.
-   - Admin -> Payments -> **Owed** lists each contributor's unpaid months.
-     Closed months have a **Pay** button; the current month is shown but
-     can't be paid yet.
+   - Admin -> Payments -> **Outstanding balances** lists unpaid months.
+     **Record transfer** fills in the contributor, month and amount for
+     balances marked due. This never sends money. Check the selected
+     destination and transfer funds through the provider before saving.
+     For one transfer covering multiple months, record each month's share
+     separately with the same reference. If the remaining balance drops
+     below the bank minimum, select that carried month manually and confirm
+     it was included in the transfer. Do not repeat the full amount per month.
    - Kenyan payouts (M-Pesa, Kenyan bank): convert at the Central Bank of
      Kenya mean rate on the day, and send. For M-Pesa, check that the name
      M-Pesa shows matches the registered name they gave before confirming.

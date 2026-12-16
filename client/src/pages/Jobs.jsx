@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import WorkSample from "../components/WorkSample";
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { BreadcrumbJsonLd } from '../components/StructuredData';
@@ -11,7 +12,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { COMPANY } from '../data/company';
 import { SKILLS } from '../data/contributor';
 import { PAYMENT_TERMS } from '../data/portal';
-import { projectFromRow } from '../lib/projects';
+import { projectFromRow, deadlineLabel, recruiting } from '../lib/projects';
 import { PORTAL_ENABLED, PORTAL_SIGNIN, PORTAL_SIGNUP } from '../lib/portalEnabled';
 
 /**
@@ -33,7 +34,7 @@ function useOpenProjects() {
         .select('*')
         .eq('status', 'open')
         .order('created_at', { ascending: false });
-      if (live && data) setProjects(data.map(projectFromRow));
+      if (live && data) setProjects(data.map(projectFromRow).filter(recruiting));
     });
     return () => {
       live = false;
@@ -45,11 +46,11 @@ function useOpenProjects() {
 const STEPS = [
   {
     title: 'Create your profile',
-    body: 'Your languages and where your variety is from, the country you live in, the work you can do and the equipment you have. About five minutes.',
+    body: 'Tell us where you live, which languages you speak and what work you can do. Add your availability so we can match you to a brief.',
   },
   {
-    title: 'Get matched',
-    body: 'When a project needs your profile, we send you the brief: the task, the rate, the time it takes and any requirements. You decide whether to take part.',
+    title: 'Choose a project',
+    body: 'Browse open projects and check the requirements and rate before applying. Enable project alerts if you want invitations by email or message.',
   },
   {
     title: 'Qualify',
@@ -80,7 +81,7 @@ const FAQS = [
   },
   {
     q: 'What happens to my information?',
-    a: `We use your profile only to match you to projects and contact you. We do not share it with clients or sell it, and you can ask us to delete it at any time.`,
+    a: `We use your profile to assess applications and match you to projects. You can switch invitations on or off in your profile. We do not share it with clients or sell it, and you can ask us to delete it at any time.`,
   },
 ];
 
@@ -88,7 +89,7 @@ function OpenProject({ project }) {
   return (
     <article className="bg-white border border-ink-200 rounded-lg p-6 md:p-8">
       <div className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-600 mb-1.5">
-        {[project.kind, project.location].filter(Boolean).join(' · ')}
+        {[project.kind, project.location, project.workload, project.deadline && "Apply by " + deadlineLabel(project.deadline)].filter(Boolean).join(' · ')}
       </div>
       <h3 className="text-xl md:text-2xl font-semibold text-ink-950">{project.title}</h3>
       <p className="mt-4 text-ink-700 leading-relaxed max-w-3xl whitespace-pre-line">{project.summary}</p>
@@ -130,7 +131,7 @@ export default function JobsPage() {
   usePageMeta({
     title: 'Work with Peskaya | Contributors',
     description:
-      'Paid project work in recording, transcription, translation, annotation and AI evaluation, in many languages and countries. Create one contributor profile to be matched to projects.',
+      'Explore paid remote AI projects in transcription, translation, annotation and evaluation. Check rates and requirements before applying.',
     path: '/jobs',
   });
 
@@ -150,36 +151,40 @@ export default function JobsPage() {
       <BreadcrumbJsonLd trail={[{ name: 'Work with Peskaya', path: '/jobs' }]} />
       <Navbar />
 
-      <Section size="hero" tone="dark">
-        <Container>
-          <div className="max-w-3xl">
-            <Eyebrow tone="dark">For contributors</Eyebrow>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
-              Work with Peskaya
-            </h1>
-            <p className="mt-8 text-xl text-ink-300 leading-relaxed">
-              We run paid projects that produce training and evaluation data for AI
-              systems: speech recording, transcription, translation, annotation and
-              rating. Contributors work remotely, in their own language, from the
-              country they live in.
-            </p>
-            <p className="mt-4 text-ink-400 leading-relaxed">
-              Create one profile. When a project needs your languages and skills, we
-              contact you with the details.
-            </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4">
-              <ButtonLink {...join} size="lg">
-                Create your profile <ArrowRight size={18} />
-              </ButtonLink>
-              {PORTAL_ENABLED && (
-                <ButtonLink to={PORTAL_SIGNIN} variant="ghostOnDark" size="lg">
-                  Sign in
-                </ButtonLink>
-              )}
+      <main>
+      <section className="market-hero">
+        <Container className="market-split">
+          <div>
+            <Eyebrow>For contributors</Eyebrow>
+            <h1>Earn money on AI projects in your language.</h1>
+            <p className="market-lede">Transcribe conversations, review translations, label images or compare AI answers. Work remotely and choose the projects that fit your skills.</p>
+            <ul className="my-6 space-y-2 text-ink-700">
+              {['Free to join and apply', 'Rates shown before you apply', 'Monthly payments for accepted work'].map(item =>
+                <li key={item} className="flex items-center gap-2"><Check className="text-accent-600" size={18} />{item}</li>)}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink {...join} size="lg">{PORTAL_ENABLED ? "Create your profile" : "Register by email"} <ArrowRight size={18} /></ButtonLink>
+              {PORTAL_ENABLED && <ButtonLink to={PORTAL_SIGNIN} variant="secondary" size="lg">Sign in</ButtonLink>}
             </div>
+            <p className="mt-4 text-sm leading-relaxed text-ink-600">Project availability varies. Signing up does not guarantee work.</p>
           </div>
+          <WorkSample initial={3} />
         </Container>
-      </Section>
+      </section>
+
+      {OPEN_PROJECTS.length > 0 && (
+        <Section size="compact" tone="muted">
+          <Container>
+            <SectionHeading
+              eyebrow="Recruiting now"
+              title={OPEN_PROJECTS.length === 1 ? 'Open project' : 'Open projects'}
+            />
+            <div className="mt-10 space-y-6">
+              {OPEN_PROJECTS.map((project) => <OpenProject key={project.slug} project={project} />)}
+            </div>
+          </Container>
+        </Section>
+      )}
 
       <Section>
         <Container>
@@ -196,21 +201,7 @@ export default function JobsPage() {
         </Container>
       </Section>
 
-      {OPEN_PROJECTS.length > 0 && (
-        <Section size="compact" tone="muted">
-          <Container>
-            <SectionHeading
-              eyebrow="Recruiting now"
-              title={OPEN_PROJECTS.length === 1 ? 'Open project' : 'Open projects'}
-            />
-            <div className="mt-10 space-y-6">
-              {OPEN_PROJECTS.map((project) => <OpenProject key={project.slug} project={project} />)}
-            </div>
-          </Container>
-        </Section>
-      )}
-
-      <Section tone={OPEN_PROJECTS.length > 0 ? undefined : 'muted'}>
+      <Section tone="muted">
         <Container>
           <div className="grid lg:grid-cols-12 gap-12">
             <div className="lg:col-span-5">
@@ -221,7 +212,7 @@ export default function JobsPage() {
               />
             </div>
             <ul className="lg:col-span-7 grid sm:grid-cols-2 gap-x-8 gap-y-3 lg:pt-2">
-              {SKILLS.map((skill) => (
+              {SKILLS.filter(skill => skill.id !== 'audio_recording').map((skill) => (
                 <li key={skill.id} className="flex items-start gap-2.5 text-ink-700">
                   <span className="mt-2 h-1 w-1 rounded-full bg-accent-600 shrink-0" />
                   {skill.label}
@@ -247,7 +238,7 @@ export default function JobsPage() {
                   { label: 'Fees', value: 'We pay the fee for sending. Your bank or provider may charge its own fee to receive or convert.' },
                   { label: 'Minimum', value: `International bank transfers are sent once your balance reaches US$${PAYMENT_TERMS.bankTransferMinimum}; smaller balances carry over. Other methods have no minimum.` },
                   { label: 'Rates', value: 'Stated in each project brief before you agree to take part.' },
-                  { label: 'Records', value: 'Every review, amount and payment is on your statement in the contributor portal.' },
+                  { label: 'Records', value: 'See reviews under Submissions and your monthly statements under Payments.' },
                 ]}
               />
             </div>
@@ -304,16 +295,17 @@ export default function JobsPage() {
         <Container>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div>
-              <h2 className="text-2xl md:text-3xl font-semibold text-white">Create your contributor profile</h2>
-              <p className="mt-3 text-ink-300">Free, about five minutes, and you can update it any time.</p>
+              <h2 className="text-2xl md:text-3xl font-semibold text-white">{PORTAL_ENABLED ? "Create your contributor profile" : "Interested in contributing?"}</h2>
+              <p className="mt-3 text-ink-300">{PORTAL_ENABLED ? "Choose whether to receive project alerts. You can update your details at any time." : "Email us your languages, country and the kind of work you’re interested in."}</p>
             </div>
             <ButtonLink {...join} variant="onDark" className="shrink-0">
-              Get started <ArrowRight size={16} />
+              {PORTAL_ENABLED ? "Get started" : "Register by email"} <ArrowRight size={16} />
             </ButtonLink>
           </div>
         </Container>
       </Section>
 
+      </main>
       <Footer />
     </div>
   );
