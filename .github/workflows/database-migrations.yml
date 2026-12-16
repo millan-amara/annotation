@@ -27,11 +27,12 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       PROJECT_REF: ozbxhtexffxnsgdyiaqv
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: supabase/setup-cli@v1
         with:
           # Pinned: CLI 3.x targets a local database unless told --remote,
           # and a future default change must not silently retarget this.
           version: 3.6.0
       - run: supabase link --project-ref "$PROJECT_REF"
-      - run: supabase db push --remote
+      # --yes: CI cannot answer the CLI's confirmation prompt for production.
+      - run: supabase db push --remote --yes
