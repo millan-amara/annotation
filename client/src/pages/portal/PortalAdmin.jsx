@@ -1,9 +1,9 @@
 import { transferDetails } from "../../lib/bankTransfer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Users, FolderOpen, Inbox, ListChecks, Wallet, ChevronDown } from "lucide-react";
+import { ExternalLink, Users, FolderOpen, Inbox, ListChecks, Wallet, ChevronDown, UserCog } from "lucide-react";
 import { allRows } from "../../lib/allRows";
 import { supabase } from "../../lib/supabase";
-import { isProfileComplete, PAYOUT_METHOD_LABELS, useAuth, describePayout, formatAmounts, formatDate, formatMoney, periodLabel } from "../../lib/portal";
+import { AuthContext, isProfileComplete, PAYOUT_METHOD_LABELS, useAuth, describePayout, formatAmounts, formatDate, formatMoney, periodLabel } from "../../lib/portal";
 import { UNITS, formatQuantity } from "../../lib/projects";
 import { summarise } from "../../lib/usePortalData";
 import { PAYMENT_TERMS, ROSTER_CONSENT } from "../../data/portal";
@@ -13,16 +13,21 @@ import {
 } from "../../data/contributor";
 import PortalLayout from "../../components/portal/PortalLayout";
 import ProjectsTab from "../../components/portal/AdminProjects";
+import TeamTab from "../../components/portal/AdminTeam";
 import { Field, Input, Notice, Panel, Select, Spinner, StatusPill, Textarea } from "../../components/portal/Controls";
 import { Button } from "../../components/ui/Button";
 
 const TABS = [
   { id: "contributors", icon: Users, label: "Contributors" },
   { id: "projects", icon: FolderOpen, label: "Projects" },
+  { id: "team", icon: UserCog, label: "Team" },
   { id: "applications", icon: Inbox, label: "Applications" },
   { id: "review", icon: ListChecks, label: "Review" },
   { id: "payments", icon: Wallet, label: "Payments" },
 ];
+
+// What a project manager sees: their projects' applications and work.
+const MANAGER_TABS = ["applications", "review"];
 
 const APPLICATION_STATUSES = ["applied", "approved", "paused", "rejected", "withdrawn"];
 const REVIEW_STATUSES = ["pending", "accepted", "partial", "rejected"];
@@ -167,6 +172,7 @@ function ApplicationRow({ application, profile, onSaved }) {
 
       {profile && <>
         <ContactLines profile={profile} />
+        {profile.cv_path && <p className="mt-1 text-sm"><CvLink path={profile.cv_path} /></p>}
         <p className="mt-2 text-sm text-ink-600">
           {[
             profile.languages?.map(describeLanguage).join(", "),
@@ -505,6 +511,9 @@ function ReviewRow({ submission, contributor, onSaved }) {
   const { findProject } = useAuth();
   const project = findProject(s.project);
   const startQuantity = s.quantity_accepted ?? s.quantity;
+  // Project managers can't set amounts: the database works them out from the
+  // project rate, and without a rate leaves them for an admin.
+  const amountLocked = !useAuth().profile.is_admin;
   const [values, setValues] = useState({
     status: s.status === "pending" ? "accepted" : s.status,
     quantity_accepted: startQuantity,
@@ -538,20 +547,21 @@ function ReviewRow({ submission, contributor, onSaved }) {
       setError("Accepted quantity must be positive and cannot exceed the submitted quantity.");
       return;
     }
-    if (payable && (values.amount === "" || Number(values.amount) < 0)) {
+    if (!amountLocked && payable && (values.amount === "" || Number(values.amount) < 0)) {
       setError("Enter the amount earned for this review.");
       return;
     }
     setBusy(true);
+    const review = {
+      status: values.status,
+      quantity_accepted: payable ? quantity : values.status === "pending" ? null : 0,
+      currency: PAYMENT_TERMS.currency,
+      feedback: values.feedback.trim() || null,
+    };
+    if (!amountLocked) review.amount = payable ? Number(values.amount) : values.status === "pending" ? null : 0;
     const { error: updateError } = await supabase
       .from("submissions")
-      .update({
-        status: values.status,
-        quantity_accepted: payable ? quantity : values.status === "pending" ? null : 0,
-        amount: payable ? Number(values.amount) : values.status === "pending" ? null : 0,
-        currency: PAYMENT_TERMS.currency,
-        feedback: values.feedback.trim() || null,
-      })
+      .update(review)
       .eq("id", s.id);
     setBusy(false);
     setError(updateError?.message || "");
@@ -588,13 +598,16 @@ function ReviewRow({ submission, contributor, onSaved }) {
         <Field label={`${(UNITS[s.unit] || UNITS.tasks).many} accepted`}>
           <Input type="number" min="0" step="any" value={values.status === "rejected" ? 0 : values.status === "pending" ? "" : values.quantity_accepted} onChange={setQuantity} disabled={["rejected", "pending"].includes(values.status)} />
         </Field>
-        <Field label={`Amount (${PAYMENT_TERMS.currency})`} hint={project?.rate != null ? `At ${project.rate} per ${(UNITS[s.unit] || UNITS.tasks).one}` : undefined}>
+        <Field label={`Amount (${PAYMENT_TERMS.currency})`} hint={project?.rate != null
+          ? `At ${project.rate} per ${(UNITS[s.unit] || UNITS.tasks).one}`
+          : amountLocked ? "No project rate: an admin sets the amount." : undefined}>
           <Input
             type="number"
             min="0"
             step="0.01"
-            disabled={["rejected", "pending"].includes(values.status)}
-            value={values.status === "rejected" ? 0 : values.status === "pending" ? "" : values.amount}
+            disabled={amountLocked || ["rejected", "pending"].includes(values.status)}
+            value={values.status === "rejected" ? 0 : values.status === "pending" ? ""
+              : amountLocked ? (project?.rate != null ? amountFor(project, values.quantity_accepted) : s.amount ?? "") : values.amount}
             onChange={(e) => {
               setAmountEdited(true);
               set("amount")(e);
@@ -622,7 +635,8 @@ const EMPTY_RECORD = { project: "", user_id: "", category: "", quantity: "", amo
  * already reviewed, instead of being logged by the contributor.
  */
 function RecordWork({ applications, byId, onSaved }) {
-  const { projects } = useAuth();
+  const { projects, profile } = useAuth();
+  const amountLocked = !profile.is_admin;
   const choices = projects.filter((p) => p.status !== "draft");
   const [v, setV] = useState({ ...EMPTY_RECORD, project: choices.find((p) => !p.contributorLogging)?.slug || choices[0]?.slug || "" });
   const [amountEdited, setAmountEdited] = useState(false);
@@ -652,7 +666,7 @@ function RecordWork({ applications, byId, onSaved }) {
       quantity: Number(v.quantity),
       quantity_accepted: Number(v.quantity),
       status: "accepted",
-      amount: v.amount === "" ? null : Number(v.amount),
+      amount: amountLocked || v.amount === "" ? null : Number(v.amount),
       currency: PAYMENT_TERMS.currency,
       notes: v.notes.trim() || null,
       feedback: v.feedback.trim() || null,
@@ -709,13 +723,15 @@ function RecordWork({ applications, byId, onSaved }) {
               }
             />
           </Field>
-          <Field label={`Amount (${PAYMENT_TERMS.currency})`}>
+          <Field label={`Amount (${PAYMENT_TERMS.currency})`}
+            hint={amountLocked ? (project.rate != null ? "Worked out from the project rate." : "No project rate: an admin sets the amount.") : undefined}>
             <Input
               type="number"
               min="0"
               step="0.01"
-              required
-              value={v.amount}
+              required={!amountLocked}
+              disabled={amountLocked}
+              value={amountLocked ? amountFor(project, v.quantity) : v.amount}
               onChange={(e) => {
                 setAmountEdited(true);
                 set("amount")(e);
@@ -1049,9 +1065,32 @@ function PaymentsTab({ profiles, submissions, payments, payouts, byId, reload })
 /* ------------------------------------------------------------------------ */
 
 export default function PortalAdmin() {
-  const [tab, setTab] = useState("contributors");
+  const auth = useAuth();
+  if (auth.profile.is_admin) return <AdminArea isAdmin />;
+  // A project manager works inside their assigned projects only. The database
+  // enforces this; narrowing the project list keeps every filter and picker
+  // on the page to those projects too.
+  const projects = auth.projects.filter((p) => auth.managed.includes(p.slug));
+  const scoped = { ...auth, projects, findProject: (slug) => projects.find((p) => p.slug === slug) };
+  return (
+    <AuthContext.Provider value={scoped}>
+      <AdminArea isAdmin={false} managed={auth.managed} />
+    </AuthContext.Provider>
+  );
+}
+
+function AdminArea({ isAdmin, managed = [] }) {
+  const tabs = isAdmin ? TABS : TABS.filter((t) => MANAGER_TABS.includes(t.id));
+  const [tab, setTab] = useState(tabs[0].id);
   const [paymentsOpened, setPaymentsOpened] = useState(false);
-  const data = useAdminData(paymentsOpened);
+  const loaded = useAdminData(paymentsOpened);
+  // A manager can also be a contributor elsewhere; leave their own
+  // applications and work on other projects out of this view.
+  const data = isAdmin ? loaded : {
+    ...loaded,
+    applications: loaded.applications.filter((a) => managed.includes(a.project)),
+    submissions: loaded.submissions.filter((s) => managed.includes(s.project)),
+  };
   // A search started from a project's "Find matching contributors".
   const [search, setSearch] = useState({ filters: {}, n: 0 });
   const findContributors = (target) => {
@@ -1068,11 +1107,13 @@ export default function PortalAdmin() {
   };
 
   return (
-    <PortalLayout title="Administration" wide
-      intro="Manage the contributor pool, project applications, work reviews and payments."
+    <PortalLayout title={isAdmin ? "Administration" : "Project management"} wide
+      intro={isAdmin
+        ? "Manage the contributor pool, project applications, work reviews and payments."
+        : "Decide applications, review work and record hours for the projects assigned to you."}
       summary={
         <nav aria-label="Administration" className="admin-sections">
-          {TABS.map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => {
               setTab(id);
               if (id === "payments") setPaymentsOpened(true);
@@ -1100,6 +1141,7 @@ export default function PortalAdmin() {
           {tab === "review" && (
             <ReviewTab submissions={data.submissions} applications={data.applications} byId={byId} reload={data.reload} />
           )}
+          {tab === "team" && <TeamTab profiles={data.profiles} />}
           {tab === "payments" && <PaymentsTab {...data} byId={byId} />}
           {tab === "contributors" && <ContributorsTab key={search.n} {...data} initialFilters={search.filters} />}
         </>

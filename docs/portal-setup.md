@@ -66,6 +66,14 @@ What each migration does:
 
 - `008_bank_transfer_details.sql` adds optional routing, address and intermediary bank fields to payout records. Apply before deploying the updated payment form.
 
+- `009_project_managers.sql` adds project managers. An admin assigns them
+  under Admin, Team. On their assigned projects they can decide
+  applications, read applicants' profiles and CVs, review work and record
+  hours; amounts are worked out from the project rate. They can't edit
+  projects or see payout details, payments or other projects. Staff can use
+  the management pages without contributor onboarding. Until this runs the
+  Team tab shows a notice and nobody is a manager.
+
 ## 2. Configure sign-in
 
 **Authentication -> URL Configuration**

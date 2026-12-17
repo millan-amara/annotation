@@ -61,16 +61,19 @@ function HeaderDropdown({ children }) {
 
 export default function PortalLayout({ title, children, wide = false, aside = null, intro, summary }) {
   usePortalTitle(title);
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isStaff, onboarded } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const section = NAV.find(([path]) => pathname.startsWith("/user/" + path))?.[1] || "Admin";
+  // Project managers see "Manage"; only admins have the full admin area.
+  const staffLabel = profile.is_admin ? "Admin" : "Manage";
+  const section = NAV.find(([path]) => pathname.startsWith("/user/" + path))?.[1] || staffLabel;
   const name = profile.full_name || profile.email;
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
-  const admin = profile.is_admin && (
-    <NavLink className="portal-link" to="/user/admin"><Shield size={18} />Admin</NavLink>
+  const admin = isStaff && (
+    <NavLink className="portal-link" to="/user/admin"><Shield size={18} />{staffLabel}</NavLink>
   );
-  const links = NAV.map(([path, label, Icon]) => (
+  // Contributor pages need a finished profile; staff can skip onboarding.
+  const links = !onboarded ? [] : NAV.map(([path, label, Icon]) => (
     <NavLink key={path} className="portal-link" to={"/user/" + path}>
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />{label}
     </NavLink>
@@ -80,7 +83,7 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
     <div className="portal min-h-screen bg-ink-50 md:pl-56">
       <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-ink-200 bg-white md:flex">
         <div className="flex h-16 items-center px-6"><Brand /></div>
-        <p className="px-6 pt-7 pb-3 text-xs font-semibold tracking-wider text-ink-500 uppercase">Contributor</p>
+        <p className="px-6 pt-7 pb-3 text-xs font-semibold tracking-wider text-ink-500 uppercase">{onboarded ? "Contributor" : "Staff"}</p>
         <nav className="space-y-1 px-3">{links}{admin}</nav>
       </aside>
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ink-200 bg-white px-4 md:px-8">
@@ -102,7 +105,7 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
             </summary>
             <div className="absolute right-0 top-full w-60 rounded-xl border border-ink-200 bg-white p-2 shadow-lg">
               <p className="truncate px-3 py-2 text-sm font-semibold">{name}</p>
-              <Link className="portal-link" to="/user/profile"><User size={18}/>Profile</Link>
+              {onboarded && <Link className="portal-link" to="/user/profile"><User size={18}/>Profile</Link>}
               <div className="md:hidden">{admin}</div>
               <button className="portal-link w-full" onClick={async () => {
                 await signOut();
@@ -123,7 +126,7 @@ export default function PortalLayout({ title, children, wide = false, aside = nu
           {aside && <aside className="min-w-0 space-y-5">{aside}</aside>}
         </div>
       </main>
-      <nav className="portal-tabs fixed inset-x-0 bottom-0 z-20 flex border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">{links}</nav>
+      {onboarded && <nav className="portal-tabs fixed inset-x-0 bottom-0 z-20 flex border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">{links}</nav>}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
-import { useAuth, hasConsented, isProfileComplete } from "../../lib/portal";
-import { CONTRIBUTOR_AGREEMENT, ROSTER_CONSENT } from "../../data/portal";
+import { useAuth } from "../../lib/portal";
 import AuthProvider from "../../components/portal/AuthProvider";
 import { AuthShell } from "../../components/portal/PortalLayout";
 import { Notice, Spinner } from "../../components/portal/Controls";
@@ -18,10 +17,12 @@ import PortalAdmin from "./PortalAdmin";
 /**
  * Guards a signed-in page. Contributors who have not finished their profile,
  * the contributor agreement and roster consent are sent to onboarding first, so no other page has to
- * handle a half-registered account.
+ * handle a half-registered account. Staff (admins and project managers) can
+ * use the management pages without onboarding; the contributor pages still
+ * need it.
  */
 function RequireAuth({ children, admin = false, onboarding = false }) {
-  const { user, profile, consents, loading, error } = useAuth();
+  const { user, profile, onboarded, isStaff, loading, error } = useAuth();
   const location = useLocation();
 
   if (loading) return <Spinner />;
@@ -39,12 +40,10 @@ function RequireAuth({ children, admin = false, onboarding = false }) {
     );
   }
 
-  const onboarded =
-    isProfileComplete(profile) &&
-    hasConsented(consents, ROSTER_CONSENT.form, ROSTER_CONSENT) &&
-    hasConsented(consents, CONTRIBUTOR_AGREEMENT.form, CONTRIBUTOR_AGREEMENT);
-  if (!onboarded && !onboarding) return <Navigate to="/user/onboarding" replace />;
-  if (admin && !profile.is_admin) return <Navigate to="/user/dashboard" replace />;
+  if (admin) return isStaff ? children : <Navigate to="/user/dashboard" replace />;
+  if (!onboarded && !onboarding) {
+    return <Navigate to={isStaff ? "/user/admin" : "/user/onboarding"} replace />;
+  }
   return children;
 }
 
